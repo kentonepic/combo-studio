@@ -1,0 +1,183 @@
+{
+ "specSource": "https://create.roblox.com/docs/avatar/rigid-accessories/specifications",
+ "readOn": "2026-12-04",
+ "budget": "One watertight mesh, 4k triangles at most, per accessory",
+ "slots": [
+  {
+   "slot": "Hat",
+   "attachment": "HatAttachment",
+   "movesWith": "head",
+   "sizes": {
+    "classic": "3 x 4 x 3",
+    "normal": "1.87 x 2.5 x 1.87",
+    "slender": "1.78 x 2.5 x 1.78"
+   },
+   "combinesWell": "Cap or beanie, partial hair, headphones on the ears, goggles, charms",
+   "keepOut": "Anything hanging below the neck. A full hairstyle makes it a Hair item.",
+   "dot": [
+    100,
+    12
+   ],
+   "box": [
+    62,
+    2,
+    76,
+    62
+   ]
+  },
+  {
+   "slot": "Hair",
+   "attachment": "HairAttachment",
+   "movesWith": "head",
+   "sizes": {
+    "classic": "3 x 5 x 3.5",
+    "normal": "1.87 x 3.12 x 2.18",
+    "slender": "1.78 x 3.12 x 2.08"
+   },
+   "combinesWell": "Full hairstyle, hat, clips, bows, headband",
+   "keepOut": "Hair long enough to cover the torso.",
+   "dot": [
+    126,
+    30
+   ],
+   "box": [
+    60,
+    4,
+    80,
+    84
+   ]
+  },
+  {
+   "slot": "Face",
+   "attachment": "FaceFrontAttachment",
+   "movesWith": "head",
+   "sizes": {
+    "classic": "3 x 2 x 2",
+    "normal": "1.87 x 1.25 x 1.25",
+    "slender": "1.78 x 1.25 x 1.18"
+   },
+   "combinesWell": "Glasses, mask or bandana, earrings, face chains",
+   "keepOut": "Knots or straps behind the head (the box is shallow). Cloth dropping onto the chest.",
+   "dot": [
+    100,
+    44
+   ],
+   "box": [
+    66,
+    22,
+    68,
+    42
+   ]
+  },
+  {
+   "slot": "Neck",
+   "attachment": "NeckAttachment",
+   "movesWith": "upper torso",
+   "sizes": {
+    "classic": "3 x 3 x 2",
+    "normal": "2.95 x 3.68 x 2.16",
+    "slender": "2.59 x 3.39 x 1.92"
+   },
+   "combinesWell": "Choker, chains, pendant, scarf or collar, headphones resting on the shoulders",
+   "keepOut": "Anything that should turn with the head: it stays with the torso.",
+   "dot": [
+    100,
+    66
+   ],
+   "box": [
+    40,
+    44,
+    120,
+    64
+   ]
+  },
+  {
+   "slot": "Shoulder",
+   "attachment": "RightShoulderAttachment (arm) or NeckAttachment / CollarAttachment (torso)",
+   "movesWith": "upper arm, or upper torso",
+   "sizes": {
+    "classic": "3 x 3 x 3 (7 x 3 x 3 on NeckAttachment)",
+    "normal": "2.67 x 4.40 x 3.09 arm; 6.90 x 3.68 x 3.24 neck",
+    "slender": "2.37 x 3.96 x 2.75 arm; 6.05 x 3.39 x 2.88 neck"
+   },
+   "combinesWell": "On the arm: armband, strap, pins, chain. On the torso: pads on both shoulders, shrug, shoulder pet.",
+   "keepOut": "Arm-fixed parts below the elbow (the R15 forearm bends away). Never mix arm-fixed and torso-fixed parts in one piece.",
+   "dot": [
+    161,
+    76
+   ],
+   "box": [
+    138,
+    58,
+    48,
+    56
+   ]
+  },
+  {
+   "slot": "Front",
+   "attachment": "BodyFrontAttachment",
+   "movesWith": "upper torso",
+   "sizes": {
+    "classic": "3 x 3 x 3",
+    "normal": "2.95 x 3.68 x 3.24",
+    "slender": "2.59 x 3.39 x 2.88"
+   },
+   "combinesWell": "Chest bag, strap, keys, pins, lanyard",
+   "keepOut": "Covering the whole torso: Front means chest only.",
+   "dot": [
+    100,
+    100
+   ],
+   "box": [
+    54,
+    70,
+    92,
+    62
+   ]
+  },
+  {
+   "slot": "Back",
+   "attachment": "BodyBackAttachment",
+   "movesWith": "upper torso",
+   "sizes": {
+    "classic": "10 x 7 x 4.5",
+    "normal": "9.86 x 8.59 x 4.87",
+    "slender": "8.64 x 7.91 x 4.32"
+   },
+   "combinesWell": "Bag with a board, instrument or bedroll strapped on, chains, its own front strap",
+   "keepOut": "Hiding most of the avatar from behind.",
+   "dot": [
+    138,
+    112
+   ],
+   "box": [
+    30,
+    20,
+    140,
+    150
+   ]
+  },
+  {
+   "slot": "Waist",
+   "attachment": "WaistCenterAttachment",
+   "movesWith": "lower torso",
+   "sizes": {
+    "classic": "4 x 3.5 x 7",
+    "normal": "3.94 x 4.29 x 7.57",
+    "slender": "3.76 x 3.29 x 6.73"
+   },
+   "combinesWell": "Belt, tied shirt, wallet chain, pouch, hanging bandana",
+   "keepOut": "Parts that must follow a leg. A closed skirt or shorts shape counts as clothing.",
+   "dot": [
+    100,
+    142
+   ],
+   "box": [
+    46,
+    128,
+    108,
+    62
+   ]
+  }
+ ]
+}

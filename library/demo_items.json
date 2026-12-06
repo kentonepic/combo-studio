@@ -1,0 +1,551 @@
+[
+ {
+  "id": 900001,
+  "name": "Black Silver Blue Newsboy Cap Hair w/ Layered Bob",
+  "slot": "Hair",
+  "assetType": 41,
+  "price": 65,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900002,
+  "name": "Newsboy Cap Hair with Layered Bob",
+  "slot": "Hair",
+  "assetType": 41,
+  "price": 65,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900003,
+  "name": "Plum Lavender Newsboy Cap Hair with Layered Bob",
+  "slot": "Hair",
+  "assetType": 41,
+  "price": 65,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900004,
+  "name": "Black Dusty Pink Newsboy Cap Hair with Layered Bob",
+  "slot": "Hair",
+  "assetType": 41,
+  "price": 65,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900005,
+  "name": "Burgundy Ash Newsboy Cap Hair with Layered Bob",
+  "slot": "Hair",
+  "assetType": 41,
+  "price": 65,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900006,
+  "name": "Mocha Cream Newsboy Cap Hair with Layered Bob",
+  "slot": "Hair",
+  "assetType": 41,
+  "price": 65,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900007,
+  "name": "Mocha Sand Knit Star Beanie With Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900008,
+  "name": "Washed Black Bone Knit Star Beanie With Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900009,
+  "name": "Knit Star Beanie With Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900010,
+  "name": "Green w/ Black Highlight Zigzag Goggle Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900011,
+  "name": "Brown Zigzag Goggles with Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900012,
+  "name": "Silver & Red Lense Zigzag Goggles w/ Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900013,
+  "name": "Ghost Silver Zigzag Goggles with Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900014,
+  "name": "Zigzag Goggles with Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900015,
+  "name": "Hot Pink Zigzag Goggles with Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900016,
+  "name": "Black Zigzag Goggles with Headphones",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900017,
+  "name": "Forest Green Swirl Knit Beanie Winter Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900018,
+  "name": "Dusty Blue Swirl Knit Beanie Winter Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900019,
+  "name": "Bone White Swirl Knit Beanie Winter Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900020,
+  "name": "Midnight Black Swirl Knit Beanie Winter Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900021,
+  "name": "Swirl Knit Beanie Winter Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900022,
+  "name": "Silver Layered Anime Wolfcut with Newsboy Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900023,
+  "name": "Pink Layered Anime Wolfcut with Newsboy Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900024,
+  "name": "Ginger Layered Anime Wolfcut with Newsboy Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900025,
+  "name": "Brown Layered Anime Wolfcut with Y2K Newsboy Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900026,
+  "name": "Blonde Layered Anime Wolfcut with Y2K Newsboy Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900027,
+  "name": "Layered Anime Wolfcut with Y2K Newsboy Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900028,
+  "name": "Gas Mask with Black Spiky Emo Hair",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900029,
+  "name": "Gas Mask with Black w/ Green Tipped Spiky Emo Hair",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900030,
+  "name": "Gas Mask with Red and Yellow Tipped Spiky Emo Hair",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900031,
+  "name": "Gas Mask with Purple Spiky Emo Hair",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900032,
+  "name": "Gas Mask with Silver Spiky Emo Hair",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900033,
+  "name": "Oxblood Distressed Cross Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900034,
+  "name": "Faded Olive Distressed Cross Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900035,
+  "name": "Washed Navy Distressed Cross Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900036,
+  "name": "Distressed Black Cross Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900037,
+  "name": "Red Thorn Pattern Frayed Denim Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900038,
+  "name": "Thorn Pattern Frayed Denim Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900039,
+  "name": "Moss Thorn Pattern Frayed Denim Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900040,
+  "name": "Light Pink Ushanka Y2K Winter Fur Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900041,
+  "name": "White Fluffy Fur Y2K Ushanka Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900042,
+  "name": "Brown Fur Ushanka Y2K Trapper Hat",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900043,
+  "name": "Gray Fluffy Fur Y2K Trapper Ushanka",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900044,
+  "name": "Woodland Fur Tactical Hat with Goggles Headset",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900045,
+  "name": "Sakura Fur Tactical Hat with Goggles Headset",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900046,
+  "name": "Sahara Fur Tactical Hat with Goggles Headset",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900047,
+  "name": "Midnight Fur Tactical Hat with Goggles Headset",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900048,
+  "name": "Crimson Fur Tactical Hat with Goggles Headset",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900049,
+  "name": "Arctic Fur Tactical Hat with Goggles Headset",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900050,
+  "name": "Tan Fur Tactical Hat with Goggles Headset",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900051,
+  "name": "Sunset Vintage Y2K New York Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900052,
+  "name": "Plum Vintage Y2K New York Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900053,
+  "name": "Light Wash Vintage Y2K New York Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900054,
+  "name": "Forest Vintage Y2K New York Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900055,
+  "name": "Crimson Vintage Y2K New York Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900056,
+  "name": "Black Vintage Y2K New York Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900057,
+  "name": "Vintage Y2K New York Baseball Cap",
+  "slot": "Hat",
+  "assetType": 8,
+  "price": 95,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900058,
+  "name": "Lavender Virtual Pet Crossbody Bag",
+  "slot": "Front",
+  "assetType": 45,
+  "price": 55,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900059,
+  "name": "Cyber Blue Virtual Pet Crossbody Bag",
+  "slot": "Front",
+  "assetType": 45,
+  "price": 55,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900060,
+  "name": "Bubblegum Virtual Pet Crossbody Bag",
+  "slot": "Front",
+  "assetType": 45,
+  "price": 55,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ },
+ {
+  "id": 900061,
+  "name": "Silver Virtual Pet Crossbody Bag",
+  "slot": "Front",
+  "assetType": 45,
+  "price": 55,
+  "description": "Demo item (not synced from Roblox).",
+  "thumb": null
+ }
+]
