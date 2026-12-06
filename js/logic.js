@@ -35,7 +35,10 @@ export function counts(combo) {
 }
 
 export function credits(creditsPerImage, combo) {
-  return (Number(creditsPerImage) || 0) * (counts(combo).fresh + 1);
+  // One picture per new piece, plus the whole-combo picture, which is built from every piece's own
+  // picture as a reference and costs roughly 270 credits per piece shown.
+  const c = counts(combo);
+  return (Number(creditsPerImage) || 0) * c.fresh + 270 * (c.owned + c.fresh);
 }
 
 export function mixText(combo) {
