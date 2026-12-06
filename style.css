@@ -311,3 +311,28 @@ details.msg summary::-webkit-details-marker { display: none; }
   .handoff-steps > li { flex-direction: column; gap: 8px; }
   .hs-title { line-height: 1.4; }
 }
+
+/* hat concepts: the form and the settings on a set's page */
+.hat-form { display: flex; flex-direction: column; gap: 24px; max-width: 760px; }
+.hat-settings { margin-bottom: 20px; }
+.hat-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 28px; }
+.hat-form .hat-fields { grid-template-columns: 1fr; }
+.hat-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.count-chip { min-width: 48px; padding: 0 12px; }
+.style-pick { display: flex; align-items: center; gap: 10px; }
+.style-pick .select { flex: 1; min-width: 0; width: 100%; }
+.switch { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-weight: 500; position: relative; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track { flex: none; width: 46px; height: 26px; border-radius: 99px; background: var(--line-2); position: relative; transition: background .15s; }
+.switch-track::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--text); transition: transform .15s; }
+.switch input:checked + .switch-track { background: var(--orange); }
+.switch input:checked + .switch-track::after { transform: translateX(20px); background: var(--ink); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--blue); outline-offset: 2px; }
+.hat-edit { margin: -6px 0 18px; align-items: center; }
+.hat-edit-note { margin-left: 4px; }
+@media (max-width: 760px) {
+  .hat-fields { grid-template-columns: 1fr; }
+  .count-chip { min-width: 44px; padding: 0; }
+  .hat-field .row-btns { gap: 6px; }
+}
+.hat-edit + .editor { margin: 0 0 18px; }

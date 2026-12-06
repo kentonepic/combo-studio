@@ -464,5 +464,145 @@
       "Dark eye shadows"
     ],
     "id": "idea-46"
+  },
+  {
+    "slot": "Hat",
+    "title": "Torn hood with bunny ears",
+    "assets": [
+      "Frayed cotton hood",
+      "Floppy patched bunny ears",
+      "Safety-pinned tear"
+    ],
+    "id": "idea-47"
+  },
+  {
+    "slot": "Hat",
+    "title": "Gas mask cap",
+    "assets": [
+      "Worn six-panel cap",
+      "Half gas mask hanging from one strap",
+      "Scuffed filter canister"
+    ],
+    "id": "idea-48"
+  },
+  {
+    "slot": "Hat",
+    "title": "Biker helmet with spiky hair",
+    "assets": [
+      "Scratched open-face helmet",
+      "Spiky hair poking out the back",
+      "Taped chin strap"
+    ],
+    "id": "idea-49"
+  },
+  {
+    "slot": "Hat",
+    "title": "Ripped headwrap with goggles",
+    "assets": [
+      "Layered torn cloth headwrap",
+      "Cracked round goggles",
+      "Loose hanging fabric ends"
+    ],
+    "id": "idea-50"
+  },
+  {
+    "slot": "Hat",
+    "title": "Bucket hat with messy fringe",
+    "assets": [
+      "Faded bucket hat",
+      "Messy fringe under the brim",
+      "Small chain along the brim"
+    ],
+    "id": "idea-51"
+  },
+  {
+    "slot": "Hat",
+    "title": "Cat-ear beanie with headphones",
+    "assets": [
+      "Ribbed beanie with knit cat ears",
+      "Chunky headphones over the beanie",
+      "Frayed cuff"
+    ],
+    "id": "idea-52"
+  },
+  {
+    "slot": "Hat",
+    "title": "Bandaged head with visor",
+    "assets": [
+      "Wrapped dirty bandages",
+      "Cracked sun visor",
+      "Messy hair tufts between the wraps"
+    ],
+    "id": "idea-53"
+  },
+  {
+    "slot": "Hat",
+    "title": "Aviator hood with radio antenna",
+    "assets": [
+      "Worn padded aviator hood",
+      "Bent radio antenna",
+      "Dented headset mic"
+    ],
+    "id": "idea-54"
+  },
+  {
+    "slot": "Hat",
+    "title": "Military cap with ear flaps",
+    "assets": [
+      "Faded field cap",
+      "Fur-lined ear flaps tied up",
+      "Dented metal goggles on the brim"
+    ],
+    "id": "idea-55"
+  },
+  {
+    "slot": "Hat",
+    "title": "Skull beanie with wolf cut",
+    "assets": [
+      "Distressed beanie with a stitched skull shape",
+      "Choppy wolf-cut hair",
+      "Torn knit edge"
+    ],
+    "id": "idea-56"
+  },
+  {
+    "slot": "Hat",
+    "title": "Welding mask hood",
+    "assets": [
+      "Flipped-up welding mask",
+      "Worn work hood",
+      "Singed edges and rivets"
+    ],
+    "id": "idea-57"
+  },
+  {
+    "slot": "Hat",
+    "title": "Horned hood with chains",
+    "assets": [
+      "Ragged hood",
+      "Small stitched cloth horns",
+      "Thin chains draped across the top"
+    ],
+    "id": "idea-58"
+  },
+  {
+    "slot": "Hat",
+    "title": "Cap with mouse ears and bandage",
+    "assets": [
+      "Backwards distressed cap",
+      "Round felt ears sewn on",
+      "Plaster bandage across the brim"
+    ],
+    "id": "idea-59"
+  },
+  {
+    "slot": "Hat",
+    "title": "Motocross goggles with bandana and hair",
+    "assets": [
+      "Tinted motocross goggles",
+      "Faded bandana tied over the head",
+      "Shaggy hair spilling out"
+    ],
+    "id": "idea-60"
   }
 ]

@@ -41,7 +41,14 @@ export function credits(creditsPerImage, combo) {
   return (Number(creditsPerImage) || 0) * c.fresh + 270 * (c.owned + c.fresh);
 }
 
+export function isHatSet(combo) { return !!combo && combo.type === 'hats'; }
+
 export function mixText(combo) {
+  if (isHatSet(combo)) {
+    const n = (combo.pieces || []).filter((p) => p.kind === 'new').length;
+    const theme = cleanTheme(combo.theme);
+    return plural(n, 'hat', 'hats') + (theme ? ' · ' + theme : '');
+  }
   const c = counts(combo);
   return plural(c.owned, 'item you own', 'items you own') + ' · ' + plural(c.fresh, 'new piece', 'new pieces');
 }
@@ -105,6 +112,62 @@ export function createCombo({ items, combos, ideas, itemIds, name, rng = Math.ra
     createdAt: stamp, updatedAt: stamp, images: [], pieces };
 }
 
+/* ---- hat concepts: a combo with type "hats", every piece a new Hat ---- */
+
+export const MAX_HATS = 6;
+
+/** Theme as typed, made safe for the message: trimmed, one space, no double quotes, 80 characters at most. */
+export function cleanTheme(theme) {
+  return typeof theme === 'string' ? theme.replace(/["\u201c\u201d]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80).trim() : '';
+}
+
+/** Add `n` hat ideas to a set: ideas no other combo or hat uses first (random among those), never repeating one in the set while others remain. */
+export function addHatIdeas(set, { ideas, combos, n, rng = Math.random, makeId }) {
+  const pool = ideas.filter((i) => i.slot === 'Hat');
+  const added = [];
+  for (let k = 0; k < n && pool.length; k++) {
+    const inSet = new Set(set.pieces.concat(added).map((p) => p.ideaId).filter(Boolean));
+    const used = usedIdeaIds(combos.filter((c) => c.id !== set.id), null, null, null);
+    let from = pool.filter((i) => !inSet.has(i.id) && !used.has(i.id));
+    if (!from.length) from = pool.filter((i) => !inSet.has(i.id));
+    if (!from.length) from = pool;
+    const idea = from[Math.min(from.length - 1, Math.floor(rng() * from.length))];
+    added.push(ideaPiece(idea, makeId));
+  }
+  set.pieces = set.pieces.concat(added);
+  return set;
+}
+
+export function createHatSet({ ideas, combos, count, theme, withFace, styleItemId, name, rng = Math.random,
+  now = () => new Date().toISOString(), makeId = () => randomId('', rng) }) {
+  const n = Math.max(1, Math.min(MAX_HATS, Math.round(Number(count)) || 3));
+  const stamp = now();
+  const clean = typeof name === 'string' ? name.trim().slice(0, 120) : '';
+  const sets = combos.filter(isHatSet).length;
+  const style = Number(styleItemId);
+  const set = { id: 'c' + makeId(), type: 'hats', name: clean || 'Hat concepts ' + (sets + 1), status: 'queued',
+    theme: cleanTheme(theme), withFace: !!withFace, styleItemId: style > 0 ? style : null,
+    createdAt: stamp, updatedAt: stamp, queuedAt: stamp, images: [], pieces: [] };
+  return addHatIdeas(set, { ideas, combos, n, rng, makeId });
+}
+
+/** Change how many hats a set has: removes from the end, or adds fresh ideas. Returns the same (changed) set. */
+export function setHatCount(set, count, { ideas, combos, rng, makeId }) {
+  const n = Math.max(1, Math.min(MAX_HATS, Math.round(Number(count)) || 1));
+  const hats = set.pieces.filter((p) => p.kind === 'new');
+  if (hats.length > n) {
+    const drop = new Set(hats.slice(n).map((p) => p.id));
+    set.pieces = set.pieces.filter((p) => !drop.has(p.id));
+  } else if (hats.length < n) addHatIdeas(set, { ideas, combos, n: n - hats.length, rng, makeId });
+  return set;
+}
+
+/** A hat set is ready once every hat has a picture, and waiting for pictures otherwise. */
+export function syncHatStatus(set, itemsById) {
+  if (isHatSet(set)) set.status = picturesMissing(set, itemsById).length ? 'queued' : 'ready';
+  return set;
+}
+
 /** Sort pieces into slot order (stable). */
 export function sortPieces(pieces) {
   return pieces.map((p, i) => [p, i])
@@ -145,7 +208,15 @@ export function slotFacts(slotsDoc, slot) {
 export function buildPackText(combo, items, slotsDoc) {
   const kinds = { owned: 'Owned (already in the store)', new: 'New piece', skipped: 'Skipped' };
   const byId = new Map((items || []).map((it) => [it.id, it]));
-  const lines = ['Combo: ' + combo.name, 'Status: ' + combo.status];
+  const lines = [(isHatSet(combo) ? 'Hat concepts: ' : 'Combo: ') + combo.name, 'Status: ' + combo.status];
+  if (isHatSet(combo)) {
+    if (cleanTheme(combo.theme)) lines.push('Theme: ' + cleanTheme(combo.theme));
+    lines.push('Face on each hat: ' + (combo.withFace ? 'yes' : 'no'));
+    if (combo.styleItemId) {
+      const st = byId.get(combo.styleItemId);
+      lines.push('Style from: ' + (st ? st.name : 'item ' + combo.styleItemId));
+    }
+  }
   if (combo.changeRequest) lines.push('Change request: ' + combo.changeRequest);
   lines.push('Pictures: ' + ((combo.images || []).join(', ') || 'none yet'), '');
   (combo.pieces || []).forEach((p) => {
@@ -293,7 +364,63 @@ function lookupItem(itemsById, id) {
  * Order: every owned piece (slot order, one each even when an item repeats), every new piece
  * (slot order), then the full set. Skipped pieces are left out. An item used twice is attached once.
  */
+const MANNEQUIN = 'THE MANNEQUIN (identical in every picture): a plain light-grey blocky toy-style game avatar mannequin with classic block proportions: ' +
+  'a short cylindrical head with rounded edges and no face, a rectangular box torso, straight rectangular box arms with no hands, ' +
+  'straight rectangular box legs with no feet. Never a human body. It wears nothing except the accessory named for that picture: no clothes, no shorts, no shoes.';
+const EVERY_PICTURE = 'EVERY PICTURE: wide landscape image, plain light-grey studio background, soft even lighting, clean 3D game-asset render. ' +
+  'Show the same mannequin standing straight, full body, in separate views side by side. No text, no letters, no labels, no logos, no arrows, no watermarks anywhere.';
+const DETAIL = 'DETAIL: make every new piece rich but not cluttered. Each one combines three to five parts layered together, with stitching, wear, ' +
+  'fastenings and small themed details, and leaves some plain surface so it reads clearly at small size. Do not overload any piece. ' +
+  'You may combine or swap parts for whatever looks best together, as long as each piece stays inside the area given for it and stays one connected object.';
+const STARTING_POINT = 'keep the main part, but replace any small part, charm or trinket that does not fit the theme with one that does. Nothing random and no filler: ';
+const REASON = 'every detail needs a reason to be where it is (a pin holds fabric together, a chain hangs from a ring, a buckle closes a strap).';
+const NO_OWNED_COLOURS = 'STYLE (all pieces): worn, faded, distressed grunge streetwear. Colours: matte black, faded charcoal grey, dull steel. ' +
+  'Use only those for every piece, so the whole set looks like it was made together.';
+const styleFrom = (myPics) => 'STYLE (all pieces): worn, faded, distressed grunge streetwear. Take the colours, materials and level of wear from ' + myPics +
+  ' and use only those for every new piece, so the whole set looks like it was made together.';
+const themeFrom = (myPics) => 'THEME: before drawing anything, study ' + myPics + ' and decide what the theme is: what it is, its mood, and what kind of character would wear it. ' +
+  'Every new piece must clearly belong to that theme. The parts listed for each new piece are a starting point: ' + STARTING_POINT +
+  'no keys, pins, badges or charms unless they belong to the theme, and ' + REASON;
+const THEME_PICK = 'THEME: pick one clear theme for the whole set and make every piece belong to it. The parts listed for each piece are a starting point: ' +
+  STARTING_POINT + REASON;
+const openingFor = (N) => (N === 1
+  ? 'Make 1 picture in this reply. Do not ask me anything. Keep every rule below.'
+  : 'Make ' + N + ' separate pictures in this one reply, one after another, in order. Do not stop between them, do not ask me anything, ' +
+    'do not wait for me to say continue. Make each picture as its own image, never combined into one sheet. Keep every rule below for all ' + N + '.');
+const closingFor = (N) => (N === 1 ? 'Begin now.' : 'Begin now and keep going until all ' + N + ' pictures are done.');
+export const HAT_FACE = 'Include a face as part of the same piece: a thin face plate on the front of the head with drawn eyes and a mouth in a simple flat style, ' +
+  'and at most two small details that fit the theme.';
+
+/**
+ * The ChatGPT message for a hat-concept set: one picture per hat, no full-set picture.
+ * The style item (if any) is attached for its look only; the theme (if any) leads.
+ */
+export function chatgptHatsMessage(set, itemsById) {
+  const hats = (set.pieces || []).filter((p) => p && p.kind === 'new');
+  const N = hats.length;
+  const attach = [];
+  if (set.styleItemId) {
+    const it = lookupItem(itemsById, set.styleItemId);
+    attach.push({ pieceId: null, itemId: set.styleItemId, name: (it && it.name) || 'Item ' + set.styleItemId, thumb: (it && it.thumb) || null });
+  }
+  const theme = cleanTheme(set.theme);
+  const pictures = hats.map((p, i) => ({ n: i + 1, pieceId: p.id, label: (i + 1) + '. ' + (trimEnd(p.title) || 'Hat') }));
+  const blocks = hats.map((p, i) => 'PICTURE ' + (i + 1) + ': HAT CONCEPT ' + (i + 1) + '. Three views: front, side, back. Mannequin wears only this: ' +
+    pieceDescription(p) + ' ' + SLOT_PLACEMENT.Hat + (set.withFace ? ' ' + HAT_FACE : ''));
+  const style = attach.length
+    ? styleFrom('my attached picture') + ' Do not copy the attached item: make new hats that would sit beside it in the same shop.'
+    : NO_OWNED_COLOURS;
+  const themeText = theme
+    ? 'THEME: "' + theme + '". Every hat must clearly belong to this theme. The parts listed for each hat are a starting point: ' + STARTING_POINT + REASON
+    : (attach.length ? themeFrom('my attached picture') : THEME_PICK);
+  const text = [openingFor(N), MANNEQUIN, EVERY_PICTURE, style, themeText, DETAIL]
+    .concat(N > 1 ? ['Each hat must be clearly different from the others: different base shape and different main idea.'] : [])
+    .concat(blocks, [closingFor(N)]).join('\n\n');
+  return { text, attach, pictures };
+}
+
 export function chatgptMessage(combo, itemsById) {
+  if (isHatSet(combo)) return chatgptHatsMessage(combo, itemsById);
   const pieces = sortPieces(((combo && combo.pieces) || []).filter((p) => p && (p.kind === 'owned' || p.kind === 'new')));
   const owned = pieces.filter((p) => p.kind === 'owned');
   const fresh = pieces.filter((p) => p.kind === 'new');
@@ -338,40 +465,10 @@ export function chatgptMessage(combo, itemsById) {
     (sources.length ? 'Use ' + sources.join(', plus ') + ', as the exact source for every piece: same shapes, same colours, same details, same position on the body. ' : '') +
     'Do not redesign, add, remove or restyle anything, and add no clothes.');
 
-  const opening = N === 1
-    ? 'Make 1 picture in this reply. Do not ask me anything. Keep every rule below.'
-    : 'Make ' + N + ' separate pictures in this one reply, one after another, in order. Do not stop between them, do not ask me anything, ' +
-      'do not wait for me to say continue. Make each picture as its own image, never combined into one sheet. Keep every rule below for all ' + N + '.';
-  const style = attach.length
-    ? 'STYLE (all pieces): worn, faded, distressed grunge streetwear. Take the colours, materials and level of wear from ' + myPics +
-      ' and use only those for every new piece, so the whole set looks like it was made together.'
-    : 'STYLE (all pieces): worn, faded, distressed grunge streetwear. Colours: matte black, faded charcoal grey, dull steel. ' +
-      'Use only those for every piece, so the whole set looks like it was made together.';
-  const theme = attach.length
-    ? 'THEME: before drawing anything, study ' + myPics + ' and decide what the theme is: what it is, its mood, and what kind of character would wear it. ' +
-      'Every new piece must clearly belong to that theme. The parts listed for each new piece are a starting point: keep the main part, ' +
-      'but replace any small part, charm or trinket that does not fit the theme with one that does. Nothing random and no filler: ' +
-      'no keys, pins, badges or charms unless they belong to the theme, and every detail needs a reason to be where it is ' +
-      '(a pin holds fabric together, a chain hangs from a ring, a buckle closes a strap).'
-    : 'THEME: pick one clear theme for the whole set and make every piece belong to it. The parts listed for each piece are a starting point: ' +
-      'keep the main part, but replace any small part, charm or trinket that does not fit the theme with one that does. Nothing random and no filler: ' +
-      'every detail needs a reason to be where it is (a pin holds fabric together, a chain hangs from a ring, a buckle closes a strap).';
-  const detail = 'DETAIL: make every new piece rich but not cluttered. Each one combines three to five parts layered together, with stitching, wear, ' +
-    'fastenings and small themed details, and leaves some plain surface so it reads clearly at small size. Do not overload any piece. ' +
-    'You may combine or swap parts for whatever looks best together, as long as each piece stays inside the area given for it and stays one connected object.';
-  const text = [
-    opening,
-    'THE MANNEQUIN (identical in every picture): a plain light-grey blocky toy-style game avatar mannequin with classic block proportions: ' +
-      'a short cylindrical head with rounded edges and no face, a rectangular box torso, straight rectangular box arms with no hands, ' +
-      'straight rectangular box legs with no feet. Never a human body. It wears nothing except the accessory named for that picture: no clothes, no shorts, no shoes.',
-    'EVERY PICTURE: wide landscape image, plain light-grey studio background, soft even lighting, clean 3D game-asset render. ' +
-      'Show the same mannequin standing straight, full body, in separate views side by side. No text, no letters, no labels, no logos, no arrows, no watermarks anywhere.',
-    style,
-    theme,
-    detail,
-    ...blocks,
-    N === 1 ? 'Begin now.' : 'Begin now and keep going until all ' + N + ' pictures are done.',
-  ].join('\n\n');
+  const opening = openingFor(N);
+  const style = attach.length ? styleFrom(myPics) : NO_OWNED_COLOURS;
+  const theme = attach.length ? themeFrom(myPics) : THEME_PICK;
+  const text = [opening, MANNEQUIN, EVERY_PICTURE, style, theme, DETAIL, ...blocks, closingFor(N)].join('\n\n');
   return { text, attach, pictures };
 }
 

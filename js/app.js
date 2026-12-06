@@ -12,6 +12,7 @@ import {
   SLOT_ORDER, esc, plural, randomId, isDataPath, isHttpsUrl, counts, mixText, ideaPiece,
   nextIdea as pickNextIdea, createCombo, sortPieces, slotFacts as factsFor, buildPackText, makeZip, packNames, timeAgo,
   chatgptMessage, naturalSort, applyPictures, picturePath,
+  isHatSet, createHatSet, setHatCount, syncHatStatus, cleanTheme, MAX_HATS,
 } from './logic.js';
 import { GitHubStore, DemoStore, ArtifactStore, loadSettings, saveSettings, forgetToken } from './store.js';
 
@@ -45,6 +46,7 @@ const S = {
   busy: false,         // a create/queue/download step is running
   filter: { q: '', slot: 'All' },                 // shared by Pick and Our items
   pick: { sel: [], name: '' },
+  hatForm: freshHatForm(),                         // "New hat concepts" form
   fill: { editing: null, draft: null, adding: null, facts: false },
   sheet: freshSheet(),
   setup: freshSetup(),
@@ -55,6 +57,10 @@ function freshSheet() {
     // ChatGPT card: message copied / shown, chosen picture files [{file, url, n}], save progress {done, total}, plain error
     msgCopied: false, msgOpen: false, picks: [], saving: null, picError: '', picNote: '', dragging: false };
 }
+
+function freshHatForm() { return { theme: '', count: 3, styleItemId: null, withFace: false }; }
+
+const FACE_HELP = 'Sold as a hat. Roblox’s rules don’t clearly cover hats with faces, so treat it as your call.';
 
 /** Let go of the previews of chosen pictures (object URLs). */
 function dropPicks(list) { (list || []).forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (e) { /* ignore */ } }); }
@@ -192,6 +198,7 @@ async function boot() {
 /** Save a changed copy of a combo: draw at once, the store saves it shortly after. */
 function saveCombo(combo) {
   combo.updatedAt = nowIso();
+  if (isHatSet(combo)) syncHatStatus(combo, itemsMap());
   combo.pieces = sortPieces(combo.pieces);
   S.store.putCombo(combo);
   render();
@@ -212,7 +219,7 @@ function navMain(active) {
   }
   return '<nav class="nav" aria-label="Main">' +
     '<div class="brand">Combo Studio</div>' +
-    (S.data ? navLink('#/', 'Combos', active === 'main') + navLink('#/items', 'Our items', active === 'items') : '') +
+    (S.data ? navLink('#/', 'Combos', active === 'main') + navLink('#/hats', 'Hat concepts', active === 'hats') + navLink('#/items', 'Our items', active === 'items') : '') +
     '<div class="nav-right"><span class="save-state" data-save aria-live="polite">' + saveStateHtml() + '</span>' +
     (right ? '<span>' + esc(right) + '</span>' : '') +
     (DEMO || ARTIFACT ? '' : navLink('#/settings', 'Settings', active === 'settings')) + '</div>' +
@@ -302,23 +309,25 @@ function notFound() {
 
 /* ---------------------------------------------------------------- 5. screens */
 
+function comboCardsHtml(list) {
+  return '<div class="card-grid">' + list.map((c) => {
+    const st = (c.status === 'queued' && c.changeRequest ? STATUS_WORDS.asked : STATUS_WORDS[c.status]) || STATUS_WORDS.draft;
+    const href = c.status === 'draft' ? '#/combo/' + encodeURIComponent(c.id) + '/fill' : '#/combo/' + encodeURIComponent(c.id);
+    return '<a class="combo-card" href="' + esc(href) + '">' + comboPicture(c) +
+      '<div class="card-name">' + esc(c.name) + '</div>' +
+      '<div class="card-mix">' + esc(mixText(c)) + '</div>' +
+      '<div class="card-status" style="color:' + st.color + '">' + esc(st.text) + '</div></a>';
+    }).join('') + '</div>';
+}
+
+function newestFirst(list) { return list.slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))); }
+
 function renderMain() {
-  const list = combos().slice().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
-  let body;
-  if (!list.length) {
-    body = '<div class="empty"><div class="big">No combos yet</div>' +
+  const list = newestFirst(combos().filter((c) => !isHatSet(c)));
+  const body = list.length ? comboCardsHtml(list)
+    : '<div class="empty"><div class="big">No combos yet</div>' +
       '<div class="muted">Start with “+ New combo”: pick the items you own and Claude suggests the rest.</div>' +
       '<a class="btn-primary" href="#/new">+ New combo</a></div>';
-  } else {
-    body = '<div class="card-grid">' + list.map((c) => {
-      const st = (c.status === 'queued' && c.changeRequest ? STATUS_WORDS.asked : STATUS_WORDS[c.status]) || STATUS_WORDS.draft;
-      const href = c.status === 'draft' ? '#/combo/' + encodeURIComponent(c.id) + '/fill' : '#/combo/' + encodeURIComponent(c.id);
-      return '<a class="combo-card" href="' + esc(href) + '">' + comboPicture(c) +
-        '<div class="card-name">' + esc(c.name) + '</div>' +
-        '<div class="card-mix">' + esc(mixText(c)) + '</div>' +
-        '<div class="card-status" style="color:' + st.color + '">' + esc(st.text) + '</div></a>';
-    }).join('') + '</div>';
-  }
   return navMain('main') + '<main class="page narrow">' +
     '<div class="head-row"><div><h1>Combos</h1>' +
     '<div class="lead">A combo is a full outfit: items you already sell, plus new pieces for the empty spots.</div></div>' +
@@ -336,7 +345,9 @@ function comboPicture(c) {
   if (first) return '<div class="combo-pic">' + imgTag(first, '') + '</div>';
   const thumbs = [];
   c.pieces.forEach((p) => {
-    if (p.kind !== 'owned' || thumbs.length >= 4) return;
+    if (thumbs.length >= 4) return;
+    if (isHatSet(c)) { const src = (p.images || []).find(hasPicture); if (src) thumbs.push(src); return; }
+    if (p.kind !== 'owned') return;
     const it = itemById(p.itemId);
     if (it && hasPicture(it.thumb) && !thumbs.includes(it.thumb)) thumbs.push(it.thumb);
   });
@@ -344,6 +355,60 @@ function comboPicture(c) {
     return '<div class="combo-pic"><div class="mosaic n' + thumbs.length + '">' + thumbs.map((t) => imgTag(t, '')).join('') + '</div></div>';
   }
   return '<div class="combo-pic">' + avatarSvg({ label: 'No picture yet' }) + '</div>';
+}
+
+/* ---- hat concepts: sets of brand-new hats (combos with type "hats") ---- */
+
+function renderHats() {
+  const list = newestFirst(combos().filter(isHatSet));
+  const body = list.length ? comboCardsHtml(list)
+    : '<div class="empty"><div class="big">No hat concepts yet</div>' +
+      '<div class="muted">Start with “+ New hat concepts”: choose a theme and how many hats, then make the pictures in ChatGPT.</div>' +
+      '<a class="btn-primary" href="#/hats/new">+ New hat concepts</a></div>';
+  return navMain('hats') + '<main class="page narrow">' +
+    '<div class="head-row"><div><h1>Hat concepts</h1>' +
+    '<div class="lead">Pictures of brand-new hats for the store, made in ChatGPT.</div></div>' +
+    '<a class="btn-primary" href="#/hats/new" style="margin-left:auto">+ New hat concepts</a></div>' + body + '</main>';
+}
+
+function styleItems() {
+  return S.data.items.filter((it) => it.slot === 'Hat' || it.slot === 'Hair')
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+}
+
+/** Theme, count, style item and face switch. `pre` is 'hf' (the new form) or 'hs' (a set's page). */
+function hatFieldsHtml(v, pre) {
+  const style = v.styleItemId ? itemById(v.styleItemId) : null;
+  const chips = Array.from({ length: MAX_HATS }, (_, i) => i + 1).map((n) =>
+    '<button type="button" class="chip count-chip" data-act="' + pre + '-count" data-n="' + n + '" data-key="' + pre + '-count-' + n + '" aria-pressed="' + (v.count === n) + '">' + n + '</button>').join('');
+  return '<div class="hat-fields">' +
+    '<div class="hat-field"><label class="field-label" for="' + pre + '-theme">Theme (you can leave this empty)</label>' +
+    '<input id="' + pre + '-theme" class="input" maxlength="80" autocomplete="off" placeholder="For example: gas mask, bunny hood, biker" data-bind="' + pre + '-theme" data-key="' + pre + '-theme" value="' + esc(v.theme) + '"></div>' +
+    '<div class="hat-field"><span class="field-label" id="' + pre + '-count-label">How many hats</span>' +
+    '<div class="row-btns" role="group" aria-labelledby="' + pre + '-count-label">' + chips + '</div></div>' +
+    '<div class="hat-field"><label class="field-label" for="' + pre + '-style">Match the style of one of our items (you can leave this empty)</label>' +
+    '<div class="style-pick">' + (style && hasPicture(style.thumb) ? '<span class="attach-pic">' + imgTag(style.thumb, '') + '</span>' : '') +
+    '<select id="' + pre + '-style" class="select" data-bind="' + pre + '-style" data-key="' + pre + '-style">' +
+    '<option value="">None</option>' + styleItems().map((it) => '<option value="' + esc(it.id) + '"' + (it.id === v.styleItemId ? ' selected' : '') + '>' + esc(it.name) + '</option>').join('') +
+    '</select></div></div>' +
+    '<div class="hat-field"><label class="switch"><input type="checkbox" role="switch" data-bind="' + pre + '-face" data-key="' + pre + '-face"' + (v.withFace ? ' checked' : '') + '>' +
+    '<span class="switch-track" aria-hidden="true"></span><span>Include a face on each hat</span></label>' +
+    '<div class="muted small">' + esc(FACE_HELP) + '</div></div></div>';
+}
+
+function renderHatNew() {
+  return navMain('hats') + '<main class="page narrow">' +
+    '<h1>New hat concepts</h1>' +
+    '<div class="lead">Each hat starts from an idea you can swap or change. Everything here can be changed later.</div>' +
+    '<div class="panel hat-form">' + hatFieldsHtml(S.hatForm, 'hf') +
+    '<div class="row-btns"><button type="button" class="btn-primary" data-act="hats-create" data-key="hats-create">Make the hat concepts</button>' +
+    '<a class="btn-line" href="#/hats">Cancel</a></div></div></main>';
+}
+
+/** The set's own settings on its page. Changing them updates the message for ChatGPT. */
+function hatSettingsHtml(set) {
+  const v = { theme: set.theme || '', count: set.pieces.filter((p) => p.kind === 'new').length, styleItemId: set.styleItemId || null, withFace: !!set.withFace };
+  return '<section class="panel hat-settings" aria-label="About these hats">' + hatFieldsHtml(v, 'hs') + '</section>';
 }
 
 function renderItems() {
@@ -420,6 +485,18 @@ function renderFill(combo) {
     '</div></div></main>';
 }
 
+/** Change the name and parts of a new piece (used on Fill and for hats on their page). */
+function editorHtml(p) {
+  const key = esc(p.id);
+  return '<div class="editor">' +
+      '<label class="field-label" for="ed-title">What is it?</label>' +
+      '<input id="ed-title" class="input" maxlength="200" data-bind="ed-title" data-key="ed-title" value="' + esc(S.fill.draft.title) + '">' +
+      '<label class="field-label" for="ed-assets">What’s in it (one thing per line)</label>' +
+      '<textarea id="ed-assets" class="input" data-bind="ed-assets" data-key="ed-assets">' + esc(S.fill.draft.assets) + '</textarea>' +
+      '<div class="row-btns"><button type="button" class="btn-primary compact" data-act="edit-save" data-id="' + key + '" data-key="edit-save">Save</button>' +
+      '<button type="button" class="btn-line" data-act="edit-cancel" data-key="edit-cancel">Cancel</button></div></div>';
+}
+
 function fillRow(combo, p) {
   let kind, color, text, buttons;
   const key = esc(p.id);
@@ -438,15 +515,7 @@ function fillRow(combo, p) {
     buttons = b('bring-back', 'Bring back');
   }
   let extra = '';
-  if (S.fill.editing === p.id && S.fill.draft) {
-    extra = '<div class="editor">' +
-      '<label class="field-label" for="ed-title">What is it?</label>' +
-      '<input id="ed-title" class="input" maxlength="200" data-bind="ed-title" data-key="ed-title" value="' + esc(S.fill.draft.title) + '">' +
-      '<label class="field-label" for="ed-assets">What’s in it (one thing per line)</label>' +
-      '<textarea id="ed-assets" class="input" data-bind="ed-assets" data-key="ed-assets">' + esc(S.fill.draft.assets) + '</textarea>' +
-      '<div class="row-btns"><button type="button" class="btn-primary compact" data-act="edit-save" data-id="' + key + '" data-key="edit-save">Save</button>' +
-      '<button type="button" class="btn-line" data-act="edit-cancel" data-key="edit-cancel">Cancel</button></div></div>';
-  }
+  if (S.fill.editing === p.id && S.fill.draft) extra = editorHtml(p);
   if (p.kind === 'owned' && S.fill.adding === p.slot && combo.pieces.filter((q) => q.slot === p.slot && q.kind === 'owned').pop() === p) {
     const inCombo = new Set(combo.pieces.filter((q) => q.kind === 'owned').map((q) => q.itemId));
     const choices = S.data.items.filter((it) => it.slot === p.slot && !inCombo.has(it.id));
@@ -466,6 +535,7 @@ function fillRow(combo, p) {
 }
 
 function renderSheet(combo) {
+  const hats = isHatSet(combo);
   const visible = combo.pieces.filter((p) => p.kind !== 'skipped');
   if (!visible.some((p) => p.id === S.sheet.piece)) {
     const firstNew = visible.find((p) => p.kind === 'new');
@@ -481,7 +551,7 @@ function renderSheet(combo) {
   } else {
     views = images.map((src, i) => '<figure class="view">' + imgTag(src, 'The whole combo, picture ' + (i + 1)) + '<figcaption>Whole combo, picture ' + (i + 1) + '</figcaption></figure>').join('');
   }
-  const cards = visible.map((p) => {
+  const cards = visible.map((p, idx) => {
     const isNew = p.kind === 'new';
     const sel = p.id === S.sheet.piece;
     let pic;
@@ -494,11 +564,12 @@ function renderSheet(combo) {
     }
     return '<button type="button" class="piece-card" data-act="piece" data-id="' + esc(p.id) + '" data-key="piece-' + esc(p.id) + '" aria-current="' + sel + '">' +
       '<span class="piece-pic">' + pic + '</span>' +
-      '<span class="pk" style="color:' + (isNew ? COLOR.orange : COLOR.bone) + '">' + (isNew ? 'New' : 'Yours') + ' · ' + esc(p.slot) + '</span>' +
+      '<span class="pk" style="color:' + (isNew ? COLOR.orange : COLOR.bone) + '">' + (hats ? 'Hat ' + (idx + 1) : (isNew ? 'New' : 'Yours') + ' · ' + esc(p.slot)) + '</span>' +
       '<span class="pn">' + esc(pieceName(p)) + '</span></button>';
   }).join('');
   const piece = visible.find((p) => p.id === S.sheet.piece);
   return '<nav class="nav" aria-label="Main"><div class="brand">Combo Studio</div><a class="nav-link" href="#/">All combos</a>' +
+    '<a class="nav-link" href="#/hats">Hat concepts</a>' +
     '<span class="save-state" data-save aria-live="polite">' + saveStateHtml() + '</span></nav>' +
     '<main class="page">' +
     '<div class="head-row" style="margin-bottom:24px">' + sheetTitle(combo) +
@@ -507,11 +578,11 @@ function renderSheet(combo) {
     '<button type="button" class="btn-primary compact" data-act="download" data-key="download"' + (S.sheet.packing ? ' disabled' : '') + '>' +
     (S.sheet.packing ? '<span class="spinner" aria-hidden="true"></span>Preparing…' : 'Download for modelers') + '</button>' +
     '</div></div>' +
-    askPanel(combo) + waitingPanel(combo, images.length) + handoffCard(combo) +
-    '<div class="views">' + views + '</div>' +
-    '<h2>In this combo</h2>' +
+    askPanel(combo) + waitingPanel(combo, images.length) + (hats ? hatSettingsHtml(combo) : '') + handoffCard(combo) +
+    (hats ? '' : '<div class="views">' + views + '</div>') +
+    '<h2>' + (hats ? 'The hats' : 'In this combo') + '</h2>' +
     (cards ? '<div class="item-grid">' + cards + '</div>' : '<div class="muted">Every spot was skipped.</div>') +
-    (piece ? piecePanel(piece) : '') +
+    (piece ? piecePanel(piece, hats ? visible.indexOf(piece) + 1 : 0) : '') +
     manageRow(combo) + '</main>';
 }
 
@@ -766,7 +837,7 @@ function waitingPanel(combo, imageCount) {
     '</div></section>';
 }
 
-function piecePanel(p) {
+function piecePanel(p, hatNo) {
   const isNew = p.kind === 'new';
   const facts = slotFacts(p.slot);
   const box = facts && facts.box;
@@ -808,8 +879,13 @@ function piecePanel(p) {
     ? '<ul>' + p.keepInMind.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul>'
     : '<div class="muted">' + (isNew ? 'Nothing yet. Claude may add notes here later.' : 'Nothing extra. It is already made.') + '</div>';
   return '<section class="panel" style="margin-top:40px" aria-label="Selected piece">' +
-    '<div class="piece-head"><div><div class="piece-kind" style="color:' + (isNew ? COLOR.orange : COLOR.bone) + '">' + (isNew ? 'New' : 'Yours') + ' · ' + esc(p.slot) + '</div>' +
+    '<div class="piece-head"><div><div class="piece-kind" style="color:' + (isNew ? COLOR.orange : COLOR.bone) + '">' + (hatNo ? 'Hat ' + hatNo : (isNew ? 'New' : 'Yours') + ' · ' + esc(p.slot)) + '</div>' +
     '<h2>' + esc(pieceName(p)) + '</h2></div>' + select + '</div>' +
+    (hatNo ? '<div class="row-btns hat-edit">' +
+      '<button type="button" class="btn-sm" data-act="swap" data-id="' + esc(p.id) + '" data-key="swap-' + esc(p.id) + '">Swap idea</button>' +
+      '<button type="button" class="btn-sm" data-act="edit" data-id="' + esc(p.id) + '" data-key="edit-' + esc(p.id) + '">Change</button>' +
+      ((p.images || []).some(hasPicture) ? '<span class="muted small hat-edit-note">Swapping removes this hat’s picture.</span>' : '') + '</div>' +
+      (S.fill.editing === p.id && S.fill.draft ? editorHtml(p) : '') : '') +
     shots +
     '<div class="two-col"><div><div class="sub-title">What’s in it</div>' + whatsIn + '</div>' +
     '<div><div class="sub-title">Keep in mind</div>' + keep + '</div></div>' +
@@ -820,14 +896,14 @@ function piecePanel(p) {
 
 function manageRow(combo) {
   if (S.sheet.confirmDelete) {
-    return '<div class="manage"><div class="confirm" role="alert"><span>Delete “' + esc(combo.name) + '”? Its pictures stay in the repository, but the combo is gone from this list.</span>' +
+    return '<div class="manage"><div class="confirm" role="alert"><span>Delete “' + esc(combo.name) + '”? Its pictures stay in the repository, but it is gone from this list.</span>' +
       '<button type="button" class="btn-danger" data-act="delete-yes" data-key="delete-yes">Delete it</button>' +
       '<button type="button" class="btn-line" data-act="delete-no" data-key="delete-no">Keep it</button></div></div>';
   }
   return '<div class="manage">' +
     (combo.status === 'draft' ? '<a class="btn-line" href="#/combo/' + esc(encodeURIComponent(combo.id)) + '/fill">Back to filling the spots</a>' : '') +
     '<button type="button" class="btn-line" data-act="rename" data-key="rename-btn">Rename</button>' +
-    '<button type="button" class="btn-line" data-act="delete" data-key="delete-btn">Delete combo</button></div>';
+    '<button type="button" class="btn-line" data-act="delete" data-key="delete-btn">' + (isHatSet(combo) ? 'Delete these hats' : 'Delete combo') + '</button></div>';
 }
 
 function renderSettings() {
@@ -881,6 +957,8 @@ function render() {
   else if (!S.data) html = '<div class="loading" role="status">' + (S.slow ? 'Still loading. Your combos cannot be reached yet; they will appear here when they can.' : 'Loading…') + '</div>';
   else if (r.screen === 'items') html = renderItems();
   else if (r.screen === 'new') html = renderPick();
+  else if (r.screen === 'hats') html = renderHats();
+  else if (r.screen === 'hatnew') html = renderHatNew();
   else if (r.screen === 'fill' || r.screen === 'sheet') {
     const combo = comboById(r.id);
     html = !combo ? notFound() : r.screen === 'fill' ? renderFill(combo) : renderSheet(combo);
@@ -918,6 +996,8 @@ function parseRoute(hash) {
   let m;
   if (h === '/items') return { screen: 'items', id: null };
   if (h === '/new') return { screen: 'new', id: null };
+  if (h === '/hats') return { screen: 'hats', id: null };
+  if (h === '/hats/new') return { screen: 'hatnew', id: null };
   if (h === '/settings') return { screen: 'settings', id: null };
   if ((m = h.match(/^\/combo\/([^/]+)\/fill$/))) return { screen: 'fill', id: decodeURIComponent(m[1]) };
   if ((m = h.match(/^\/combo\/([^/]+)$/))) return { screen: 'sheet', id: decodeURIComponent(m[1]) };
@@ -938,6 +1018,7 @@ function onRoute(hash) {
     S.sheet = freshSheet();
     if (next.screen === 'settings') S.setup = freshSetup();
     if (next.screen === 'new' && S.route.screen !== 'new') S.pick = { sel: [], name: '' };
+    if (next.screen === 'hatnew' && S.route.screen !== 'hatnew') S.hatForm = freshHatForm();
     if (next.screen !== S.route.screen) S.filter = { q: '', slot: 'All' };
     window.scrollTo(0, 0);
   }
@@ -1077,6 +1158,8 @@ const actions = {
     const idea = nextIdea(combo, p.slot, p.ideaId, p.id);
     if (!idea) { showNotice('There are no other ideas for this spot yet.'); return; }
     Object.assign(p, { ideaId: idea.id, title: idea.title, assets: (idea.assets || []).slice() });
+    if (p.images && p.images.length) { delete p.images; p.status = 'idea'; }   // the old picture shows the old idea
+    delete p.prompt;
     if (S.fill.editing === p.id) S.fill.editing = null;
     saveCombo(combo);
   },
@@ -1218,10 +1301,47 @@ const actions = {
   delete() { S.sheet.confirmDelete = true; render(); },
   'delete-no'() { S.sheet.confirmDelete = false; render(); },
   'delete-yes'() {
+    const wasHats = isHatSet(comboById(S.route.id));
     S.store.removeCombo(S.route.id);
-    go('#/');
+    go(wasHats ? '#/hats' : '#/');
+  },
+
+  /* Hat concepts */
+  'hf-count'(el) { S.hatForm.count = Number(el.dataset.n); render(); },
+  'hs-count'(el) {
+    const set = currentCombo(); if (!set) return;
+    const keep = Number(el.dataset.n);
+    const losing = set.pieces.filter((q) => q.kind === 'new').slice(keep).filter((q) => (q.images || []).length);
+    if (losing.length) { showNotice('The hats you would remove already have pictures, so the number was kept. Delete the whole set if you no longer want them.'); return; }
+    setHatCount(set, Number(el.dataset.n), { ideas: S.data.ideas, combos: combos(), makeId: newId });
+    saveCombo(set);
+  },
+  'hats-create'() {
+    const f = S.hatForm;
+    const set = createHatSet({ ideas: S.data.ideas, combos: combos(), count: f.count, theme: f.theme, withFace: f.withFace, styleItemId: f.styleItemId, makeId: newId });
+    if (!set.pieces.length) { showNotice('There are no hat ideas yet.'); return; }
+    S.store.putCombo(set);
+    S.hatForm = freshHatForm();
+    go('#/combo/' + encodeURIComponent(set.id));
   },
 };
+
+/** A set's theme saves shortly after typing stops, without redrawing (the message is rebuilt from the saved set). */
+let themeTimer = null;
+function saveThemeSoon(value) {
+  clearTimeout(themeTimer);
+  const id = S.route.id;
+  themeTimer = setTimeout(() => {
+    const set = comboById(id);
+    if (!set || !isHatSet(set) || cleanTheme(value) === (set.theme || '')) return;
+    const next = JSON.parse(JSON.stringify(set));
+    next.theme = cleanTheme(value);
+    next.updatedAt = nowIso();
+    S.store.putCombo(next);
+    const box = document.getElementById('msg-text');
+    if (box && S.route.id === id) box.value = chatgptMessage(next, itemsMap()).text;
+  }, 500);
+}
 
 /** Text fields: keep what is typed in S without redrawing (except search, which redraws the grid). */
 function onInput(e) {
@@ -1234,6 +1354,8 @@ function onInput(e) {
       break;
     }
     case 'pick-name': S.pick.name = el.value; break;
+    case 'hf-theme': S.hatForm.theme = el.value; break;
+    case 'hs-theme': saveThemeSoon(el.value); break;
     case 'ed-title': if (S.fill.draft) S.fill.draft.title = el.value; break;
     case 'ed-assets': if (S.fill.draft) S.fill.draft.assets = el.value; break;
     case 'ask': S.sheet.askText = el.value; break;
@@ -1250,6 +1372,18 @@ function onInput(e) {
 function onChange(e) {
   const el = e.target;
   if (el.dataset.bind === 'pic-files') { addPictureFiles(el.files); return; }
+  const bind = el.dataset.bind || '';
+  if (bind === 'hf-style') { S.hatForm.styleItemId = Number(el.value) || null; render(); return; }
+  if (bind === 'hf-face') { S.hatForm.withFace = el.checked; return; }
+  if (bind.startsWith('hs-')) {
+    const set = currentCombo(); if (!set || !isHatSet(set)) return;
+    if (bind === 'hs-theme') { const t = cleanTheme(el.value); if (t === (set.theme || '')) return; set.theme = t; }
+    else if (bind === 'hs-style') set.styleItemId = Number(el.value) || null;
+    else if (bind === 'hs-face') set.withFace = el.checked;
+    else return;
+    saveCombo(set);
+    return;
+  }
   if (el.dataset.bind === 'pic-assign') {
     const pk = S.sheet.picks[Number(el.dataset.i)];
     if (pk) { pk.n = Number(el.value) || 0; S.sheet.picError = ''; render(); }
@@ -1278,6 +1412,8 @@ function onKey(e) {
   const bind = e.target.dataset.bind;
   if (bind === 'rename') actions['rename-save']();
   else if (bind === 'pick-name') actions.create();
+  else if (bind === 'hf-theme') actions['hats-create']();
+  else if (bind === 'hs-theme') e.target.blur();
   else if (bind === 'ed-title') actions['edit-save']({ dataset: { id: S.fill.editing } });
   else if (bind && bind.startsWith('set-')) actions.connect();
 }
