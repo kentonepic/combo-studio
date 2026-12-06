@@ -259,11 +259,11 @@ export const SLOT_PLACEMENT = {
   Hat: 'It sits on the head only, above the neck.',
   Hair: 'It sits on the head only, above the neck.',
   Face: 'It sits on the head only, above the neck.',
-  Neck: 'It sits around the neck and on the top of the chest.',
-  Shoulder: 'It sits on the shoulder tops, not down the arms.',
-  Front: 'It sits on the chest only: nothing on the arms, nothing below the waist.',
-  Back: 'It sits on the back of the torso.',
-  Waist: 'It sits around the waist and hips and does not go below mid-thigh.',
+  Neck: 'It sits around the neck and on the top of the chest. Layer it so it fills that space.',
+  Shoulder: 'Use BOTH shoulders, with a different thing on each one (for example a padded, tied or mounted part on one shoulder, and wrapped bandages, straps or a cuff on the other), each side built from two or three parts, joined by a thin strap across the collar so it is one piece. It sits on the shoulder tops and the very top of the arms, no lower.',
+  Front: 'It sits on the chest only: nothing on the arms, nothing below the waist. Use the whole chest.',
+  Back: 'It sits on the back of the torso. Use the whole back; it may rise a little behind the head and hang to the waist.',
+  Waist: 'It sits around the waist and hips and does not go below mid-thigh. Wrap it all the way round, with something at the front, on both hips and at the back.',
 };
 
 /** "Bead strands" -> "bead strands", but "UV visor" stays as it is. */
@@ -346,6 +346,17 @@ export function chatgptMessage(combo, itemsById) {
       ' and use only those for every new piece, so the whole set looks like it was made together.'
     : 'STYLE (all pieces): worn, faded, distressed grunge streetwear. Colours: matte black, faded charcoal grey, dull steel. ' +
       'Use only those for every piece, so the whole set looks like it was made together.';
+  const theme = attach.length
+    ? 'THEME: before drawing anything, study ' + myPics + ' and decide what the theme is: what it is, its mood, and what kind of character would wear it. ' +
+      'Every new piece must clearly belong to that theme. The parts listed for each new piece are a starting point: keep the main part, ' +
+      'but replace any small part, charm or trinket that does not fit the theme with one that does. Nothing random and no filler: ' +
+      'no keys, pins, badges or charms unless they belong to the theme, and every detail needs a reason to be where it is ' +
+      '(a pin holds fabric together, a chain hangs from a ring, a buckle closes a strap).'
+    : 'THEME: pick one clear theme for the whole set and make every piece belong to it. The parts listed for each piece are a starting point: ' +
+      'keep the main part, but replace any small part, charm or trinket that does not fit the theme with one that does. Nothing random and no filler: ' +
+      'every detail needs a reason to be where it is (a pin holds fabric together, a chain hangs from a ring, a buckle closes a strap).';
+  const detail = 'DETAIL: make every new piece rich and full. Each one combines at least four parts layered together, with stitching, wear, fastenings ' +
+    'and small themed details, and uses all the room its part of the body allows instead of leaving it plain. Each piece stays one connected object.';
   const text = [
     opening,
     'THE MANNEQUIN (identical in every picture): a plain light-grey blocky toy-style game avatar mannequin with classic block proportions: ' +
@@ -354,6 +365,8 @@ export function chatgptMessage(combo, itemsById) {
     'EVERY PICTURE: wide landscape image, plain light-grey studio background, soft even lighting, clean 3D game-asset render. ' +
       'Show the same mannequin standing straight, full body, in separate views side by side. No text, no letters, no labels, no logos, no arrows, no watermarks anywhere.',
     style,
+    theme,
+    detail,
     ...blocks,
     N === 1 ? 'Begin now.' : 'Begin now and keep going until all ' + N + ' pictures are done.',
   ].join('\n\n');

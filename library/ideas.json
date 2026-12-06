@@ -1,402 +1,408 @@
 [
- {
-  "slot": "Hat",
-  "title": "Frayed cap with headphones",
-  "assets": [
-   "Distressed baseball cap",
-   "Over-ear headphones",
-   "Pinned charm"
-  ],
-  "id": "idea-01"
- },
- {
-  "slot": "Hat",
-  "title": "Knit beanie with goggles",
-  "assets": [
-   "Slouchy knit beanie",
-   "Goggles pushed up",
-   "Safety pins"
-  ],
-  "id": "idea-02"
- },
- {
-  "slot": "Hair",
-  "title": "Messy layered hair with clips",
-  "assets": [
-   "Choppy layered hair",
-   "Mismatched hair clips",
-   "Thin headband"
-  ],
-  "id": "idea-03"
- },
- {
-  "slot": "Hair",
-  "title": "Wolf cut with bandana band",
-  "assets": [
-   "Shaggy wolf cut",
-   "Folded bandana headband",
-   "Ear cuff"
-  ],
-  "id": "idea-04"
- },
- {
-  "slot": "Face",
-  "title": "Bandana mask with round shades",
-  "assets": [
-   "Bandana mask",
-   "Small round dark glasses",
-   "Charm chain from the glasses"
-  ],
-  "id": "idea-05"
- },
- {
-  "slot": "Face",
-  "title": "Wire glasses with nose plaster",
-  "assets": [
-   "Thin wire glasses",
-   "Nose plaster",
-   "Ear chain"
-  ],
-  "id": "idea-06"
- },
- {
-  "slot": "Face",
-  "title": "Half respirator with cheek pins",
-  "assets": [
-   "Half-face respirator",
-   "Row of safety pins on the strap",
-   "Side filter cap"
-  ],
-  "id": "idea-07"
- },
- {
-  "slot": "Face",
-  "title": "Cracked visor shades with lip chain",
-  "assets": [
-   "Wraparound visor shades",
-   "Lip ring",
-   "Chain from lip to ear"
-  ],
-  "id": "idea-08"
- },
- {
-  "slot": "Face",
-  "title": "Knit face warmer with pins",
-  "assets": [
-   "Knit lower-face warmer",
-   "Safety pins",
-   "Small sewn patch"
-  ],
-  "id": "idea-09"
- },
- {
-  "slot": "Face",
-  "title": "Star eye patch with ear cuffs",
-  "assets": [
-   "Fabric eye patch",
-   "Stacked ear cuffs",
-   "Short ear chain"
-  ],
-  "id": "idea-10"
- },
- {
-  "slot": "Neck",
-  "title": "Choker with chains and headphones",
-  "assets": [
-   "Frayed fabric choker",
-   "Two chains with a pendant",
-   "Headphones resting round the neck"
-  ],
-  "id": "idea-11"
- },
- {
-  "slot": "Neck",
-  "title": "Knit scarf with padlock chain",
-  "assets": [
-   "Chunky knit scarf",
-   "Padlock chain",
-   "Scarf pin"
-  ],
-  "id": "idea-12"
- },
- {
-  "slot": "Neck",
-  "title": "Loose bandana with tag chain",
-  "assets": [
-   "Loosely tied bandana",
-   "Ball chain with blank tags",
-   "Bead strand"
-  ],
-  "id": "idea-13"
- },
- {
-  "slot": "Neck",
-  "title": "Studded collar with key pendant",
-  "assets": [
-   "Studded leather collar",
-   "O-ring",
-   "Old key on a chain"
-  ],
-  "id": "idea-14"
- },
- {
-  "slot": "Neck",
-  "title": "Layered beads with charms",
-  "assets": [
-   "Three bead strands",
-   "Mixed metal charms",
-   "Cord knot"
-  ],
-  "id": "idea-15"
- },
- {
-  "slot": "Neck",
-  "title": "Down hood with drawstrings",
-  "assets": [
-   "Hood resting on the shoulders",
-   "Drawstrings with metal tips",
-   "Short chain"
-  ],
-  "id": "idea-16"
- },
- {
-  "slot": "Shoulder",
-  "title": "Bandana and studded strap on the arm",
-  "assets": [
-   "Bandana tied on the upper arm",
-   "Studded leather strap",
-   "Safety pins and a short chain"
-  ],
-  "id": "idea-17"
- },
- {
-  "slot": "Shoulder",
-  "title": "Denim arm cuff with patches",
-  "assets": [
-   "Frayed denim cuff on the upper arm",
-   "Blank sewn patches",
-   "Small chain"
-  ],
-  "id": "idea-18"
- },
- {
-  "slot": "Shoulder",
-  "title": "Spiked shoulder pads",
-  "assets": [
-   "Pad on each shoulder",
-   "Short spikes",
-   "Buckled strap across the collar"
-  ],
-  "id": "idea-19"
- },
- {
-  "slot": "Shoulder",
-  "title": "Shoulder plush with leash chain",
-  "assets": [
-   "Small worn plush sitting on one shoulder",
-   "Thin leash chain",
-   "Bow"
-  ],
-  "id": "idea-20"
- },
- {
-  "slot": "Shoulder",
-  "title": "Mesh arm sleeve with bands",
-  "assets": [
-   "Mesh sleeve on the upper arm",
-   "Two elastic bands",
-   "Metal ring"
-  ],
-  "id": "idea-21"
- },
- {
-  "slot": "Shoulder",
-  "title": "Tied sleeve armband with pins",
-  "assets": [
-   "Torn shirt sleeve tied on the upper arm",
-   "Safety pins",
-   "Button badge, blank"
-  ],
-  "id": "idea-22"
- },
- {
-  "slot": "Front",
-  "title": "Sling bag with keys and pins",
-  "assets": [
-   "Small sling chest bag",
-   "Strap with a carabiner of keys",
-   "Blank pin badges"
-  ],
-  "id": "idea-23"
- },
- {
-  "slot": "Front",
-  "title": "Chest pouch with radio",
-  "assets": [
-   "Chest rig pouch",
-   "Small hand radio with antenna",
-   "Blank patches"
-  ],
-  "id": "idea-24"
- },
- {
-  "slot": "Front",
-  "title": "Lanyard with pass and whistle",
-  "assets": [
-   "Wide lanyard",
-   "Blank pass holder",
-   "Whistle"
-  ],
-  "id": "idea-25"
- },
- {
-  "slot": "Front",
-  "title": "Loose tie with pin chain",
-  "assets": [
-   "Loosened tie",
-   "Tie pin with chain",
-   "Blank badge"
-  ],
-  "id": "idea-26"
- },
- {
-  "slot": "Front",
-  "title": "Camera bag with strap charms",
-  "assets": [
-   "Small crossbody camera bag",
-   "Strap charms",
-   "Lens cap on a cord"
-  ],
-  "id": "idea-27"
- },
- {
-  "slot": "Front",
-  "title": "Harness with ring and pouch",
-  "assets": [
-   "Chest harness straps",
-   "Centre O-ring",
-   "Small clip-on pouch"
-  ],
-  "id": "idea-28"
- },
- {
-  "slot": "Back",
-  "title": "Gig bag with a skateboard",
-  "assets": [
-   "Soft guitar gig bag, zipped shut",
-   "Skateboard strapped across it",
-   "Pocket chain"
-  ],
-  "id": "idea-29"
- },
- {
-  "slot": "Back",
-  "title": "Backpack with blanket roll",
-  "assets": [
-   "Frayed backpack",
-   "Rolled blanket on top",
-   "Hanging charms"
-  ],
-  "id": "idea-30"
- },
- {
-  "slot": "Back",
-  "title": "Messenger bag with poster tube",
-  "assets": [
-   "Worn messenger bag",
-   "Poster tube strapped on",
-   "Key clip"
-  ],
-  "id": "idea-31"
- },
- {
-  "slot": "Back",
-  "title": "Plush backpack with chains",
-  "assets": [
-   "Worn plush-toy backpack",
-   "Two chains",
-   "Zip pulls"
-  ],
-  "id": "idea-32"
- },
- {
-  "slot": "Back",
-  "title": "Duffel with boots tied on",
-  "assets": [
-   "Small duffel worn high",
-   "Boots tied by the laces",
-   "Blank tag"
-  ],
-  "id": "idea-33"
- },
- {
-  "slot": "Back",
-  "title": "Tattered flag pack",
-  "assets": [
-   "Slim backpack",
-   "Short pole with a torn blank flag",
-   "Rope ties"
-  ],
-  "id": "idea-34"
- },
- {
-  "slot": "Waist",
-  "title": "Tied flannel with belt and wallet chain",
-  "assets": [
-   "Studded belt",
-   "Flannel shirt tied by its sleeves",
-   "Wallet chain with a charm"
-  ],
-  "id": "idea-35"
- },
- {
-  "slot": "Waist",
-  "title": "Tied hoodie with carabiner keys",
-  "assets": [
-   "Hoodie tied round the waist",
-   "Carabiner of keys",
-   "Bandana in the back"
-  ],
-  "id": "idea-36"
- },
- {
-  "slot": "Waist",
-  "title": "Double belt with chain swag",
-  "assets": [
-   "Two stacked belts",
-   "Swag of chains at the hip",
-   "Small pouch"
-  ],
-  "id": "idea-37"
- },
- {
-  "slot": "Waist",
-  "title": "Hip bag with hanging gloves",
-  "assets": [
-   "Hip bag worn at the side",
-   "Pair of gloves clipped on",
-   "Key loop"
-  ],
-  "id": "idea-38"
- },
- {
-  "slot": "Waist",
-  "title": "Tool belt with spray cans",
-  "assets": [
-   "Canvas tool belt",
-   "Two spray cans in loops",
-   "Rag"
-  ],
-  "id": "idea-39"
- },
- {
-  "slot": "Waist",
-  "title": "Layered chains with pocket bandana",
-  "assets": [
-   "Plain belt",
-   "Three hip chains",
-   "Bandana hanging from the back"
-  ],
-  "id": "idea-40"
- }
+  {
+    "slot": "Hat",
+    "title": "Frayed cap with headphones",
+    "assets": [
+      "Distressed baseball cap",
+      "Over-ear headphones",
+      "Pinned charm"
+    ],
+    "id": "idea-01"
+  },
+  {
+    "slot": "Hat",
+    "title": "Knit beanie with goggles",
+    "assets": [
+      "Slouchy knit beanie",
+      "Goggles pushed up",
+      "Safety pins"
+    ],
+    "id": "idea-02"
+  },
+  {
+    "slot": "Hair",
+    "title": "Messy layered hair with clips",
+    "assets": [
+      "Choppy layered hair",
+      "Mismatched hair clips",
+      "Thin headband"
+    ],
+    "id": "idea-03"
+  },
+  {
+    "slot": "Hair",
+    "title": "Wolf cut with bandana band",
+    "assets": [
+      "Shaggy wolf cut",
+      "Folded bandana headband",
+      "Ear cuff"
+    ],
+    "id": "idea-04"
+  },
+  {
+    "slot": "Face",
+    "title": "Bandana mask with round shades",
+    "assets": [
+      "Bandana mask",
+      "Small round dark glasses",
+      "Charm chain from the glasses"
+    ],
+    "id": "idea-05"
+  },
+  {
+    "slot": "Face",
+    "title": "Wire glasses with nose plaster",
+    "assets": [
+      "Thin wire glasses",
+      "Nose plaster",
+      "Ear chain"
+    ],
+    "id": "idea-06"
+  },
+  {
+    "slot": "Face",
+    "title": "Half respirator with cheek pins",
+    "assets": [
+      "Half-face respirator",
+      "Row of safety pins on the strap",
+      "Side filter cap"
+    ],
+    "id": "idea-07"
+  },
+  {
+    "slot": "Face",
+    "title": "Cracked visor shades with lip chain",
+    "assets": [
+      "Wraparound visor shades",
+      "Lip ring",
+      "Chain from lip to ear"
+    ],
+    "id": "idea-08"
+  },
+  {
+    "slot": "Face",
+    "title": "Knit face warmer with pins",
+    "assets": [
+      "Knit lower-face warmer",
+      "Safety pins",
+      "Small sewn patch"
+    ],
+    "id": "idea-09"
+  },
+  {
+    "slot": "Face",
+    "title": "Star eye patch with ear cuffs",
+    "assets": [
+      "Fabric eye patch",
+      "Stacked ear cuffs",
+      "Short ear chain"
+    ],
+    "id": "idea-10"
+  },
+  {
+    "slot": "Neck",
+    "title": "Choker with chains and headphones",
+    "assets": [
+      "Frayed fabric choker",
+      "Two chains with a pendant",
+      "Headphones resting round the neck"
+    ],
+    "id": "idea-11"
+  },
+  {
+    "slot": "Neck",
+    "title": "Knit scarf with padlock chain",
+    "assets": [
+      "Chunky knit scarf",
+      "Padlock chain",
+      "Scarf pin"
+    ],
+    "id": "idea-12"
+  },
+  {
+    "slot": "Neck",
+    "title": "Loose bandana with tag chain",
+    "assets": [
+      "Loosely tied bandana",
+      "Ball chain with blank tags",
+      "Bead strand"
+    ],
+    "id": "idea-13"
+  },
+  {
+    "slot": "Neck",
+    "title": "Studded collar with key pendant",
+    "assets": [
+      "Studded leather collar",
+      "O-ring",
+      "Old key on a chain"
+    ],
+    "id": "idea-14"
+  },
+  {
+    "slot": "Neck",
+    "title": "Layered beads with charms",
+    "assets": [
+      "Three bead strands",
+      "Mixed metal charms",
+      "Cord knot"
+    ],
+    "id": "idea-15"
+  },
+  {
+    "slot": "Neck",
+    "title": "Down hood with drawstrings",
+    "assets": [
+      "Hood resting on the shoulders",
+      "Drawstrings with metal tips",
+      "Short chain"
+    ],
+    "id": "idea-16"
+  },
+  {
+    "slot": "Shoulder",
+    "title": "Bandana knot and bandage wraps",
+    "assets": [
+      "Bandana tied in a knot on one shoulder",
+      "Studded leather strap under it",
+      "Wrapped bandages on the other shoulder, loose end hanging",
+      "Thin strap across the collar joining both"
+    ],
+    "id": "idea-17"
+  },
+  {
+    "slot": "Shoulder",
+    "title": "Denim cuff and strapped pad",
+    "assets": [
+      "Frayed denim cuff on one shoulder with blank sewn patches",
+      "Small padded guard on the other shoulder",
+      "Buckled straps holding the guard",
+      "Short chain across the collar"
+    ],
+    "id": "idea-18"
+  },
+  {
+    "slot": "Shoulder",
+    "title": "Spiked pad and wrapped shoulder",
+    "assets": [
+      "Spiked pad on one shoulder",
+      "Cloth wraps and a buckle on the other",
+      "Short spikes or studs along the edges",
+      "Buckled strap across the collar"
+    ],
+    "id": "idea-19"
+  },
+  {
+    "slot": "Shoulder",
+    "title": "Shoulder plush and bandaged shoulder",
+    "assets": [
+      "Small worn plush sitting on one shoulder",
+      "Thin leash chain and a bow",
+      "Wrapped bandages on the other shoulder",
+      "Thin strap across the collar joining both"
+    ],
+    "id": "idea-20"
+  },
+  {
+    "slot": "Shoulder",
+    "title": "Mesh cap sleeve and ringed bands",
+    "assets": [
+      "Mesh cap sleeve on one shoulder",
+      "Two elastic bands with a metal ring",
+      "Layered cloth strips on the other shoulder",
+      "Cord across the collar joining both"
+    ],
+    "id": "idea-21"
+  },
+  {
+    "slot": "Shoulder",
+    "title": "Tied sleeve and pinned patch pad",
+    "assets": [
+      "Torn shirt sleeve tied on one shoulder",
+      "Stitched patch pad on the other shoulder",
+      "Safety pins holding the patches on",
+      "Thin strap across the collar joining both"
+    ],
+    "id": "idea-22"
+  },
+  {
+    "slot": "Front",
+    "title": "Sling bag with keys and pins",
+    "assets": [
+      "Small sling chest bag",
+      "Strap with a carabiner of keys",
+      "Blank pin badges"
+    ],
+    "id": "idea-23"
+  },
+  {
+    "slot": "Front",
+    "title": "Chest pouch with radio",
+    "assets": [
+      "Chest rig pouch",
+      "Small hand radio with antenna",
+      "Blank patches"
+    ],
+    "id": "idea-24"
+  },
+  {
+    "slot": "Front",
+    "title": "Lanyard with pass and whistle",
+    "assets": [
+      "Wide lanyard",
+      "Blank pass holder",
+      "Whistle"
+    ],
+    "id": "idea-25"
+  },
+  {
+    "slot": "Front",
+    "title": "Loose tie with pin chain",
+    "assets": [
+      "Loosened tie",
+      "Tie pin with chain",
+      "Blank badge"
+    ],
+    "id": "idea-26"
+  },
+  {
+    "slot": "Front",
+    "title": "Camera bag with strap charms",
+    "assets": [
+      "Small crossbody camera bag",
+      "Strap charms",
+      "Lens cap on a cord"
+    ],
+    "id": "idea-27"
+  },
+  {
+    "slot": "Front",
+    "title": "Harness with ring and pouch",
+    "assets": [
+      "Chest harness straps",
+      "Centre O-ring",
+      "Small clip-on pouch"
+    ],
+    "id": "idea-28"
+  },
+  {
+    "slot": "Back",
+    "title": "Gig bag with a skateboard",
+    "assets": [
+      "Soft guitar gig bag, zipped shut",
+      "Skateboard strapped across it",
+      "Pocket chain"
+    ],
+    "id": "idea-29"
+  },
+  {
+    "slot": "Back",
+    "title": "Backpack with blanket roll",
+    "assets": [
+      "Frayed backpack",
+      "Rolled blanket on top",
+      "Hanging charms"
+    ],
+    "id": "idea-30"
+  },
+  {
+    "slot": "Back",
+    "title": "Messenger bag with poster tube",
+    "assets": [
+      "Worn messenger bag",
+      "Poster tube strapped on",
+      "Key clip"
+    ],
+    "id": "idea-31"
+  },
+  {
+    "slot": "Back",
+    "title": "Plush backpack with chains",
+    "assets": [
+      "Worn plush-toy backpack",
+      "Two chains",
+      "Zip pulls"
+    ],
+    "id": "idea-32"
+  },
+  {
+    "slot": "Back",
+    "title": "Duffel with boots tied on",
+    "assets": [
+      "Small duffel worn high",
+      "Boots tied by the laces",
+      "Blank tag"
+    ],
+    "id": "idea-33"
+  },
+  {
+    "slot": "Back",
+    "title": "Tattered flag pack",
+    "assets": [
+      "Slim backpack",
+      "Short pole with a torn blank flag",
+      "Rope ties"
+    ],
+    "id": "idea-34"
+  },
+  {
+    "slot": "Waist",
+    "title": "Tied flannel with belt and wallet chain",
+    "assets": [
+      "Studded belt",
+      "Flannel shirt tied by its sleeves",
+      "Wallet chain with a charm"
+    ],
+    "id": "idea-35"
+  },
+  {
+    "slot": "Waist",
+    "title": "Tied hoodie with carabiner keys",
+    "assets": [
+      "Hoodie tied round the waist",
+      "Carabiner of keys",
+      "Bandana in the back"
+    ],
+    "id": "idea-36"
+  },
+  {
+    "slot": "Waist",
+    "title": "Double belt with chain swag",
+    "assets": [
+      "Two stacked belts",
+      "Swag of chains at the hip",
+      "Small pouch"
+    ],
+    "id": "idea-37"
+  },
+  {
+    "slot": "Waist",
+    "title": "Hip bag with hanging gloves",
+    "assets": [
+      "Hip bag worn at the side",
+      "Pair of gloves clipped on",
+      "Key loop"
+    ],
+    "id": "idea-38"
+  },
+  {
+    "slot": "Waist",
+    "title": "Tool belt with spray cans",
+    "assets": [
+      "Canvas tool belt",
+      "Two spray cans in loops",
+      "Rag"
+    ],
+    "id": "idea-39"
+  },
+  {
+    "slot": "Waist",
+    "title": "Layered chains with pocket bandana",
+    "assets": [
+      "Plain belt",
+      "Three hip chains",
+      "Bandana hanging from the back"
+    ],
+    "id": "idea-40"
+  }
 ]
