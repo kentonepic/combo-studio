@@ -48,6 +48,28 @@
    ]
   },
   {
+   "slot": "Head",
+   "attachment": "FaceFrontAttachment (uploads as a Face accessory)",
+   "movesWith": "head",
+   "sizes": {
+    "classic": "3 x 2 x 2",
+    "normal": "1.87 x 1.25 x 1.25",
+    "slender": "1.78 x 1.25 x 1.18"
+   },
+   "combinesWell": "A drawn face (eyes and mouth) with up to three small details: plaster, bandage, blush, freckles, small piercing, scar",
+   "keepOut": "Not a Roblox Head body part: Roblox does not allow accessories, makeup or markings built into heads, so this is sold as a Face accessory. Nothing behind the ears or below the chin. Keep it light so glasses or a mask can sit over it.",
+   "dot": [
+    74,
+    30
+   ],
+   "box": [
+    66,
+    22,
+    68,
+    42
+   ]
+  },
+  {
    "slot": "Face",
    "attachment": "FaceFrontAttachment",
    "movesWith": "head",

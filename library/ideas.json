@@ -404,5 +404,65 @@
       "Bandana hanging from the back"
     ],
     "id": "idea-40"
+  },
+  {
+    "slot": "Head",
+    "title": "Sleepy face with nose plaster",
+    "assets": [
+      "Half-closed eyes and a small flat mouth",
+      "Plaster across the nose",
+      "Faint shadows under the eyes"
+    ],
+    "id": "idea-41"
+  },
+  {
+    "slot": "Head",
+    "title": "Deadpan face with cheek bandage",
+    "assets": [
+      "Plain dot eyes and a straight mouth",
+      "Square bandage on one cheek",
+      "Small lip ring"
+    ],
+    "id": "idea-42"
+  },
+  {
+    "slot": "Head",
+    "title": "Smirk with brow slit",
+    "assets": [
+      "Narrow eyes and a one-sided smirk",
+      "Slit in one eyebrow",
+      "Small stud under the lip"
+    ],
+    "id": "idea-43"
+  },
+  {
+    "slot": "Head",
+    "title": "Tired eyes with blush and freckles",
+    "assets": [
+      "Heavy-lidded eyes and a small frown",
+      "Soft blush across the cheeks",
+      "Light freckles over the nose"
+    ],
+    "id": "idea-44"
+  },
+  {
+    "slot": "Head",
+    "title": "Wink with crossed plasters",
+    "assets": [
+      "One eye winking, small open smile",
+      "Two crossed plasters on one cheek",
+      "Tiny mole under the open eye"
+    ],
+    "id": "idea-45"
+  },
+  {
+    "slot": "Head",
+    "title": "Fanged grin with stitched scar",
+    "assets": [
+      "Sharp eyes and a grin with one small fang",
+      "Short stitched scar on one cheek",
+      "Dark eye shadows"
+    ],
+    "id": "idea-46"
   }
 ]

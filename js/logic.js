@@ -1,6 +1,6 @@
 /* Combo Studio: pure functions (no DOM, no network). Unit-tested in tests/logic.test.mjs. */
 
-export const SLOT_ORDER = ['Hat', 'Hair', 'Face', 'Neck', 'Shoulder', 'Front', 'Back', 'Waist'];
+export const SLOT_ORDER = ['Hat', 'Hair', 'Head', 'Face', 'Neck', 'Shoulder', 'Front', 'Back', 'Waist'];
 
 export function esc(value) {
   return String(value == null ? '' : value)
@@ -254,11 +254,12 @@ export function timeAgo(iso, nowMs = Date.now()) {
 
 /* ---- ChatGPT hand-off: the message the user pastes into ChatGPT (no AI involved) ---- */
 
-export const SLOT_WORD = { Hat: 'HEAD', Hair: 'HEAD', Face: 'HEAD', Neck: 'NECK', Shoulder: 'SHOULDER', Front: 'CHEST', Back: 'BACK', Waist: 'WAIST' };
+export const SLOT_WORD = { Hat: 'HEAD', Hair: 'HEAD', Face: 'HEAD', Head: 'FACE', Neck: 'NECK', Shoulder: 'SHOULDER', Front: 'CHEST', Back: 'BACK', Waist: 'WAIST' };
 export const SLOT_PLACEMENT = {
   Hat: 'It sits on the head only, above the neck.',
   Hair: 'It sits on the head only, above the neck.',
   Face: 'It sits on the head only, above the neck.',
+  Head: 'This piece is the face itself: a thin face plate that follows the front of the mannequin\'s head, with drawn eyes and a mouth in a simple flat style, plus the small details listed. Keep it light: three small details at most, and leave most of the face clear. It covers only the front of the head: nothing behind the ears, nothing below the chin.',
   Neck: 'It sits around the neck and on the top of the chest. Layer it so it fills that space.',
   Shoulder: 'Use BOTH shoulders, with a different thing on each one (for example a padded, tied or mounted part on one shoulder, and wrapped bandages, straps or a cuff on the other), each side built from two or three parts, joined by a thin strap across the collar so it is one piece. It sits on the shoulder tops and the very top of the arms, no lower.',
   Front: 'It sits on the chest only: nothing on the arms, nothing below the waist. Use the whole chest.',
@@ -355,8 +356,9 @@ export function chatgptMessage(combo, itemsById) {
     : 'THEME: pick one clear theme for the whole set and make every piece belong to it. The parts listed for each piece are a starting point: ' +
       'keep the main part, but replace any small part, charm or trinket that does not fit the theme with one that does. Nothing random and no filler: ' +
       'every detail needs a reason to be where it is (a pin holds fabric together, a chain hangs from a ring, a buckle closes a strap).';
-  const detail = 'DETAIL: make every new piece rich and full. Each one combines at least four parts layered together, with stitching, wear, fastenings ' +
-    'and small themed details, and uses all the room its part of the body allows instead of leaving it plain. Each piece stays one connected object.';
+  const detail = 'DETAIL: make every new piece rich but not cluttered. Each one combines three to five parts layered together, with stitching, wear, ' +
+    'fastenings and small themed details, and leaves some plain surface so it reads clearly at small size. Do not overload any piece. ' +
+    'You may combine or swap parts for whatever looks best together, as long as each piece stays inside the area given for it and stays one connected object.';
   const text = [
     opening,
     'THE MANNEQUIN (identical in every picture): a plain light-grey blocky toy-style game avatar mannequin with classic block proportions: ' +
