@@ -229,7 +229,9 @@ export function makeZip(files, date = new Date()) {
 export function packNames(paths) {
   const seen = new Set();
   return paths.map((p) => {
-    const base = (String(p).split('?')[0].split('/').pop() || 'image').replace(/[^\w.\-]+/g, '_');
+    const inline = /^data:image\/(\w+)/.exec(String(p));
+    const base = inline ? 'picture.' + (inline[1] === 'jpeg' ? 'jpg' : inline[1])
+      : (String(p).split('?')[0].split('/').pop() || 'image').replace(/[^\w.\-]+/g, '_');
     const dot = base.lastIndexOf('.');
     const stem = dot > 0 ? base.slice(0, dot) : base, ext = dot > 0 ? base.slice(dot) : '';
     let name = 'images/' + base;
@@ -248,4 +250,152 @@ export function timeAgo(iso, nowMs = Date.now()) {
   if (mins < 60) return mins + ' min ago';
   if (mins < 60 * 24) return Math.round(mins / 60) + ' h ago';
   return 'on ' + then.toLocaleDateString();
+}
+
+/* ---- ChatGPT hand-off: the message the user pastes into ChatGPT (no AI involved) ---- */
+
+export const SLOT_WORD = { Hat: 'HEAD', Hair: 'HEAD', Face: 'HEAD', Neck: 'NECK', Shoulder: 'SHOULDER', Front: 'CHEST', Back: 'BACK', Waist: 'WAIST' };
+export const SLOT_PLACEMENT = {
+  Hat: 'It sits on the head only, above the neck.',
+  Hair: 'It sits on the head only, above the neck.',
+  Face: 'It sits on the head only, above the neck.',
+  Neck: 'It sits around the neck and on the top of the chest.',
+  Shoulder: 'It sits on the shoulder tops, not down the arms.',
+  Front: 'It sits on the chest only: nothing on the arms, nothing below the waist.',
+  Back: 'It sits on the back of the torso.',
+  Waist: 'It sits around the waist and hips and does not go below mid-thigh.',
+};
+
+/** "Bead strands" -> "bead strands", but "UV visor" stays as it is. */
+const lowerFirst = (s) => (s && !/^.[A-Z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+const trimEnd = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().replace(/[\s.,;:]+$/, '');
+
+/** What a new piece is, in one sentence: its own `prompt` if Claude wrote one, else title + assets. */
+export function pieceDescription(piece) {
+  if (piece && typeof piece.prompt === 'string' && piece.prompt.trim()) return piece.prompt.trim();
+  let title = trimEnd(piece && piece.title);
+  // Lower-case the first letter only for sentence-case titles; Title Case names stay as written.
+  if (!/\s[A-Z]/.test(title)) title = lowerFirst(title);
+  const assets = ((piece && piece.assets) || []).map(trimEnd).filter(Boolean).map(lowerFirst);
+  const what = title || ('a ' + String((piece && piece.slot) || 'accessory').toLowerCase() + ' accessory');
+  return (assets.length ? what + ', made of: ' + assets.join('; ') : what) + '.';
+}
+
+function lookupItem(itemsById, id) {
+  if (!itemsById) return null;
+  if (typeof itemsById.get === 'function') return itemsById.get(id) || null;
+  return itemsById[id] || null;
+}
+
+/**
+ * The ChatGPT message for a combo, plus the pictures to attach and the pictures it will make.
+ * Order: every owned piece (slot order, one each even when an item repeats), every new piece
+ * (slot order), then the full set. Skipped pieces are left out. An item used twice is attached once.
+ */
+export function chatgptMessage(combo, itemsById) {
+  const pieces = sortPieces(((combo && combo.pieces) || []).filter((p) => p && (p.kind === 'owned' || p.kind === 'new')));
+  const owned = pieces.filter((p) => p.kind === 'owned');
+  const fresh = pieces.filter((p) => p.kind === 'new');
+  const attach = [];
+  const attachNo = new Map();   // itemId -> 1-based number among the attached pictures
+  owned.forEach((p) => {
+    if (attachNo.has(p.itemId)) return;
+    const it = lookupItem(itemsById, p.itemId);
+    attach.push({ pieceId: p.id, itemId: p.itemId, name: (it && it.name) || 'Item ' + p.itemId, thumb: (it && it.thumb) || null });
+    attachNo.set(p.itemId, attach.length);
+  });
+  const N = owned.length + fresh.length + 1;
+  const many = attach.length !== 1;
+  const myPics = 'my attached picture' + (many ? 's' : '');
+  const pictures = [];
+  const blocks = [];
+
+  owned.forEach((p) => {
+    const n = pictures.length + 1;
+    const a = attach[attachNo.get(p.itemId) - 1];
+    pictures.push({ n, pieceId: p.id, label: n + '. ' + a.name });
+    const which = 'FROM MY ATTACHED PICTURE' + (many ? ' ' + attachNo.get(p.itemId) : '');
+    blocks.push('PICTURE ' + n + ': ' + (SLOT_WORD[p.slot] || String(p.slot).toUpperCase()) + ' PIECE, ' + which +
+      ' ("' + a.name + '"). Three views: front, side, back. The mannequin wears only this piece. ' +
+      'Copy it exactly from the attached picture: same shapes, same colours, same details. Add nothing. ' +
+      'For the views the picture does not show, continue it around in the same style.');
+  });
+  fresh.forEach((p) => {
+    const n = pictures.length + 1;
+    pictures.push({ n, pieceId: p.id, label: n + '. ' + p.slot + ': ' + (trimEnd(p.title) || 'New piece') });
+    blocks.push('PICTURE ' + n + ': ' + (SLOT_WORD[p.slot] || String(p.slot).toUpperCase()) + ' PIECE. Three views: front, side, back. ' +
+      'Mannequin wears only this: ' + pieceDescription(p) + (SLOT_PLACEMENT[p.slot] ? ' ' + SLOT_PLACEMENT[p.slot] : ''));
+  });
+  pictures.push({ n: N, pieceId: null, label: N + '. Full set' });
+  const before = N - 1;
+  const sources = [];
+  if (before === 1) sources.push('picture 1 that you just made');
+  else if (before === 2) sources.push('pictures 1 and 2 that you just made');
+  else if (before > 2) sources.push('pictures 1 to ' + before + ' that you just made');
+  if (attach.length) sources.push(myPics);
+  blocks.push('PICTURE ' + N + ': THE FULL SET. Four views: front, left side, right side, back. The mannequin wears all pieces together. ' +
+    (sources.length ? 'Use ' + sources.join(', plus ') + ', as the exact source for every piece: same shapes, same colours, same details, same position on the body. ' : '') +
+    'Do not redesign, add, remove or restyle anything, and add no clothes.');
+
+  const opening = N === 1
+    ? 'Make 1 picture in this reply. Do not ask me anything. Keep every rule below.'
+    : 'Make ' + N + ' separate pictures in this one reply, one after another, in order. Do not stop between them, do not ask me anything, ' +
+      'do not wait for me to say continue. Make each picture as its own image, never combined into one sheet. Keep every rule below for all ' + N + '.';
+  const style = attach.length
+    ? 'STYLE (all pieces): worn, faded, distressed grunge streetwear. Take the colours, materials and level of wear from ' + myPics +
+      ' and use only those for every new piece, so the whole set looks like it was made together.'
+    : 'STYLE (all pieces): worn, faded, distressed grunge streetwear. Colours: matte black, faded charcoal grey, dull steel. ' +
+      'Use only those for every piece, so the whole set looks like it was made together.';
+  const text = [
+    opening,
+    'THE MANNEQUIN (identical in every picture): a plain light-grey blocky toy-style game avatar mannequin with classic block proportions: ' +
+      'a short cylindrical head with rounded edges and no face, a rectangular box torso, straight rectangular box arms with no hands, ' +
+      'straight rectangular box legs with no feet. Never a human body. It wears nothing except the accessory named for that picture: no clothes, no shorts, no shoes.',
+    'EVERY PICTURE: wide landscape image, plain light-grey studio background, soft even lighting, clean 3D game-asset render. ' +
+      'Show the same mannequin standing straight, full body, in separate views side by side. No text, no letters, no labels, no logos, no arrows, no watermarks anywhere.',
+    style,
+    ...blocks,
+    N === 1 ? 'Begin now.' : 'Begin now and keep going until all ' + N + ' pictures are done.',
+  ].join('\n\n');
+  return { text, attach, pictures };
+}
+
+/** Sort file names the way people expect (2 before 10). */
+export function naturalSort(names) {
+  return names.slice().sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }));
+}
+
+/**
+ * Put saved pictures into a copy of the combo. `saved` = [{pieceId|null, ref}].
+ * Sets combo.status to "ready" once every picture of the message has one; always bumps updatedAt.
+ */
+export function applyPictures(combo, saved, itemsById, nowIso) {
+  const c = JSON.parse(JSON.stringify(combo));
+  saved.forEach((s) => {
+    if (s.pieceId == null) { c.images = [s.ref]; return; }
+    const p = (c.pieces || []).find((q) => q.id === s.pieceId);
+    if (!p) return;
+    p.images = [s.ref];
+    if (p.kind === 'new' && (!p.status || p.status === 'idea')) p.status = 'ready';   // has a picture: ready to model
+  });
+  const missing = picturesMissing(c, itemsById);
+  if (!missing.length) c.status = 'ready';
+  c.updatedAt = nowIso || new Date().toISOString();
+  return c;
+}
+
+/** Numbers of the pictures (from chatgptMessage) that the combo has no picture for yet. */
+export function picturesMissing(combo, itemsById, hasPic) {
+  const ok = hasPic || ((src) => typeof src === 'string' && src.length > 0);
+  const pieces = new Map(((combo && combo.pieces) || []).map((p) => [p.id, p]));
+  return chatgptMessage(combo, itemsById).pictures.filter((pic) => {
+    const list = pic.pieceId == null ? (combo.images || []) : ((pieces.get(pic.pieceId) || {}).images || []);
+    return !list.some(ok);
+  }).map((pic) => pic.n);
+}
+
+/** File name for a saved picture. A fresh suffix each time so a replaced picture never shows an old cached copy. */
+export function picturePath(comboId, pieceId, stamp) {
+  const safe = (s) => String(s).replace(/[^\w\-]+/g, '_').slice(0, 80) || 'x';
+  return 'images/' + safe(comboId) + '/' + (pieceId == null ? 'combo' : safe(pieceId)) + '-' + stamp + '.jpg';
 }

@@ -9,8 +9,9 @@
  * Pure logic lives in logic.js, GitHub/demo storage in store.js.
  */
 import {
-  SLOT_ORDER, esc, plural, randomId, isDataPath, isHttpsUrl, counts, credits, mixText, ideaPiece,
+  SLOT_ORDER, esc, plural, randomId, isDataPath, isHttpsUrl, counts, mixText, ideaPiece,
   nextIdea as pickNextIdea, createCombo, sortPieces, slotFacts as factsFor, buildPackText, makeZip, packNames, timeAgo,
+  chatgptMessage, naturalSort, applyPictures, picturePath,
 } from './logic.js';
 import { GitHubStore, DemoStore, ArtifactStore, loadSettings, saveSettings, forgetToken } from './store.js';
 
@@ -20,10 +21,11 @@ const SLOT_FILTER_LABEL = { Hat: 'Hats' };
 const COLOR = { bone: '#e4dfd0', orange: '#f0a35e', blue: '#7fb2ff', muted: '#a3a5ad', grey: '#5d6069' };
 const STATUS_WORDS = {
   draft: { text: 'Draft', color: COLOR.muted },
-  queued: { text: 'Waiting for Claude', color: COLOR.orange },
+  queued: { text: 'Pictures to make', color: COLOR.orange },
+  asked: { text: 'Waiting for Claude', color: COLOR.orange },     // queued with a change request
   ready: { text: 'Sheet ready', color: COLOR.blue },
 };
-const PIECE_STATUS_WORDS = { idea: 'Not drawn yet', ready: 'Ready to model', modeling: 'Being modeled', uploaded: 'Uploaded' };
+const PIECE_STATUS_WORDS = { idea: 'No picture yet', ready: 'Ready to model', modeling: 'Being modeled', uploaded: 'Uploaded' };
 const QUEUE_MESSAGE = 'Run the combo queue';
 const TOKEN_PAGE = 'https://github.com/settings/personal-access-tokens/new';
 const DEMO = new URLSearchParams(location.search).has('demo');
@@ -49,8 +51,13 @@ const S = {
 };
 
 function freshSheet() {
-  return { piece: null, details: false, asking: false, askText: '', renaming: false, nameText: '', confirmDelete: false, copied: false, copyFallback: false, packing: false };
+  return { piece: null, details: false, asking: false, askText: '', renaming: false, nameText: '', confirmDelete: false, copied: false, copyFallback: false, packing: false,
+    // ChatGPT card: message copied / shown, chosen picture files [{file, url, n}], save progress {done, total}, plain error
+    msgCopied: false, msgOpen: false, picks: [], saving: null, picError: '', picNote: '', dragging: false };
 }
+
+/** Let go of the previews of chosen pictures (object URLs). */
+function dropPicks(list) { (list || []).forEach((p) => { try { URL.revokeObjectURL(p.url); } catch (e) { /* ignore */ } }); }
 
 function freshSetup() {
   const st = loadSettings();
@@ -68,6 +75,8 @@ const nowIso = () => new Date().toISOString();
 function combos() { return S.store ? S.store.doc().combos : []; }
 
 function itemById(id) { return S.data.items.find((it) => it.id === id) || null; }
+
+function itemsMap() { return new Map(S.data.items.map((it) => [it.id, it])); }
 
 function comboById(id) { return combos().find((c) => c.id === id) || null; }
 
@@ -302,7 +311,7 @@ function renderMain() {
       '<a class="btn-primary" href="#/new">+ New combo</a></div>';
   } else {
     body = '<div class="card-grid">' + list.map((c) => {
-      const st = STATUS_WORDS[c.status] || STATUS_WORDS.draft;
+      const st = (c.status === 'queued' && c.changeRequest ? STATUS_WORDS.asked : STATUS_WORDS[c.status]) || STATUS_WORDS.draft;
       const href = c.status === 'draft' ? '#/combo/' + encodeURIComponent(c.id) + '/fill' : '#/combo/' + encodeURIComponent(c.id);
       return '<a class="combo-card" href="' + esc(href) + '">' + comboPicture(c) +
         '<div class="card-name">' + esc(c.name) + '</div>' +
@@ -318,7 +327,7 @@ function renderMain() {
     '<div class="strip">' +
     '<div><div class="strip-n">1</div><div class="strip-t">Pick items you own</div><div class="strip-d">Any of them, as many as you like. The same item can be in lots of combos.</div></div>' +
     '<div><div class="strip-n">2</div><div class="strip-t">Fill the empty spots</div><div class="strip-d">Claude suggests a new piece for each spot. Keep it, swap it or skip it.</div></div>' +
-    '<div><div class="strip-n">3</div><div class="strip-t">Get the reference sheet</div><div class="strip-d">The whole combo and each new piece, shown on a Roblox character.</div></div>' +
+    '<div><div class="strip-n">3</div><div class="strip-t">Make the pictures</div><div class="strip-d">Copy one message into ChatGPT, then add the pictures it makes to the combo.</div></div>' +
     '</div></main>';
 }
 
@@ -376,10 +385,9 @@ function renderPick() {
 function renderFill(combo) {
   const ownedCount = counts(combo).owned;
   const fresh = counts(combo).fresh;
-  const creditCount = credits(S.settings.creditsPerImage, combo);
   const intro = ownedCount
-    ? (ownedCount === 1 ? 'Your item is in place. ' : 'Your ' + ownedCount + ' items are in place. ') + 'Each empty spot has a starting idea. Claude matches it to the style of your items when it draws it.'
-    : 'Claude suggested a new piece for each spot. Keep it, swap it or skip it.';
+    ? (ownedCount === 1 ? 'Your item is in place. ' : 'Your ' + ownedCount + ' items are in place. ') + 'Each empty spot has a starting idea. ChatGPT matches it to the style of your items when it makes the pictures.'
+    : 'Each spot has a starting idea for a new piece. Keep it, swap it or skip it.';
   const dots = SLOT_ORDER.map((slot) => {
     const f = slotFacts(slot);
     if (!f || !f.dot) return null;
@@ -403,10 +411,10 @@ function renderFill(combo) {
     '</div></div>' +
     '<div class="rows">' + rows +
     '<div class="bottom-bar"><div>' +
-    '<div class="bottom-big">' + esc(plural(fresh, 'new piece', 'new pieces')) + ' to draw</div>' +
-    '<div class="muted small">About ' + esc(creditCount.toLocaleString('en-US')) + ' image credits. Nothing is drawn until you press the button.</div></div>' +
+    '<div class="bottom-big">' + esc(plural(fresh, 'new piece', 'new pieces')) + ' to make</div>' +
+    '<div class="muted small">Next you get a message to paste into ChatGPT. It makes the pictures, free with your membership.</div></div>' +
     '<button type="button" class="btn-primary" data-act="make" data-key="make"' + (S.busy ? ' disabled' : '') + '>Make this combo</button></div>' +
-    '<div class="muted" style="font-size:14px">Claude draws queued combos the next time you tell it “run the combo queue”. ' +
+    '<div class="muted" style="font-size:14px">' +
     '<button type="button" class="link-btn" data-act="facts" data-key="facts" aria-expanded="' + S.fill.facts + '">' +
     (S.fill.facts ? 'Hide size and placement details' : 'Show size and placement details') + '</button></div>' +
     '</div></div></main>';
@@ -467,7 +475,7 @@ function renderSheet(combo) {
   let views;
   if (!images.length) {
     views = ['Whole combo, front', 'Whole combo, back'].map((label) =>
-      '<figure class="view">' + avatarSvg({ label: label + ' (not drawn yet)' }) + '<figcaption>' + esc(label) + ' · not drawn yet</figcaption></figure>').join('');
+      '<figure class="view">' + avatarSvg({ label: label + ' (no picture yet)' }) + '<figcaption>' + esc(label) + ' · no picture yet</figcaption></figure>').join('');
   } else if (images.length === 1) {
     views = '<figure class="view wide">' + imgTag(images[0], 'The whole combo on a Roblox character') + '<figcaption>Whole combo</figcaption></figure>';
   } else {
@@ -477,10 +485,10 @@ function renderSheet(combo) {
     const isNew = p.kind === 'new';
     const sel = p.id === S.sheet.piece;
     let pic;
-    if (isNew) {
-      const src = (p.images || []).find(hasPicture);
-      pic = src ? imgTag(src, '') : 'Not drawn yet';
-    } else {
+    const src = (p.images || []).find(hasPicture);
+    if (src) pic = imgTag(src, '');
+    else if (isNew) pic = 'No picture yet';
+    else {
       const it = itemById(p.itemId);
       pic = it && hasPicture(it.thumb) ? imgTag(it.thumb, '') : 'In the store';
     }
@@ -499,7 +507,7 @@ function renderSheet(combo) {
     '<button type="button" class="btn-primary compact" data-act="download" data-key="download"' + (S.sheet.packing ? ' disabled' : '') + '>' +
     (S.sheet.packing ? '<span class="spinner" aria-hidden="true"></span>Preparing…' : 'Download for modelers') + '</button>' +
     '</div></div>' +
-    askPanel(combo) + waitingPanel(combo, images.length) +
+    askPanel(combo) + waitingPanel(combo, images.length) + handoffCard(combo) +
     '<div class="views">' + views + '</div>' +
     '<h2>In this combo</h2>' +
     (cards ? '<div class="item-grid">' + cards + '</div>' : '<div class="muted">Every spot was skipped.</div>') +
@@ -528,11 +536,225 @@ function askPanel(combo) {
     '<div class="muted small">Claude makes the changes the next time you tell it “run the combo queue”.</div></div>';
 }
 
+/* ---- the ChatGPT card: save the item pictures, copy the message, add the pictures it made ---- */
+
+/** True when the combo already has a picture for this entry of the message's picture list. */
+function pictureDone(combo, pic) {
+  if (pic.pieceId == null) return (combo.images || []).some(hasPicture);
+  const p = combo.pieces.find((q) => q.id === pic.pieceId);
+  return !!p && (p.images || []).some(hasPicture);
+}
+
+function saveName(name, thumb) {
+  const ext = /^data:image\/jpeg|\.jpe?g($|\?)/i.test(String(thumb)) ? '.jpg' : '.png';
+  return (String(name).replace(/[^\w\- ]+/g, '').trim().slice(0, 80) || 'item') + ext;
+}
+
+function handoffCard(combo) {
+  const msg = chatgptMessage(combo, itemsMap());
+  const total = msg.pictures.length;
+  const done = msg.pictures.filter((pic) => pictureDone(combo, pic)).length;
+  const steps = [];
+  if (msg.attach.length) {
+    steps.push(['Save these pictures', '<div class="attach-list">' + msg.attach.map((a) => {
+      const ok = hasPicture(a.thumb);
+      return '<div class="attach-row"><span class="attach-pic">' + (ok ? imgTag(a.thumb, '') : '') + '</span>' +
+        '<span class="attach-name">' + esc(a.name) + '</span>' +
+        (ok ? '<a class="btn-sm" href="' + esc(a.thumb) + '" download="' + esc(saveName(a.name, a.thumb)) + '" target="_blank" rel="noopener">Save</a>'
+          : '<span class="muted small">No picture yet</span>') + '</div>';
+    }).join('') + '</div>']);
+  }
+  steps.push(['Copy the message',
+    '<div class="row-btns"><button type="button" class="btn-primary compact" data-act="copy-msg" data-key="copy-msg">' + (S.sheet.msgCopied ? 'Copied ✓' : 'Copy the message') + '</button></div>' +
+    '<details class="msg"' + (S.sheet.msgOpen ? ' open' : '') + '><summary data-act="msg-toggle" data-key="msg-toggle">' + (S.sheet.msgOpen ? 'Hide the message' : 'See the message') + '</summary>' +
+    '<label for="msg-text" class="sr-only">The message for ChatGPT</label>' +
+    '<textarea id="msg-text" class="input msg-text" readonly rows="12">' + esc(msg.text) + '</textarea></details>' +
+    '<div class="muted small">' + (msg.attach.length ? 'Paste it into ChatGPT with the pictures from step 1 attached.' : 'Paste it into ChatGPT.') +
+    ' If it stops early, reply Continue.</div>']);
+  steps.push(['Add the pictures it made', addPicturesHtml(combo, msg)]);
+  return '<section class="panel handoff" aria-labelledby="handoff-title">' +
+    '<div class="handoff-head"><h2 id="handoff-title">Make the pictures in ChatGPT</h2>' +
+    '<span class="handoff-count' + (done === total ? ' all' : '') + '">' + (done === total ? 'All ' + total + ' pictures added ✓' : done + ' of ' + total + ' pictures added') + '</span></div>' +
+    '<ol class="handoff-steps">' + steps.map((st, i) =>
+      '<li><span class="hs-n" aria-hidden="true">' + (i + 1) + '</span><div class="hs-body"><div class="hs-title">' + esc(st[0]) + '</div>' + st[1] + '</div></li>').join('') +
+    '</ol></section>';
+}
+
+function addPicturesHtml(combo, msg) {
+  const sh = S.sheet;
+  const err = (sh.picError ? '<div class="error-text" role="alert">' + esc(sh.picError) + '</div>' : '') +
+    (sh.picNote ? '<div class="muted small" role="status">' + esc(sh.picNote) + '</div>' : '');
+  if (!sh.picks.length) {
+    const list = '<ul class="pic-status">' + msg.pictures.map((pic) => {
+      const ok = pictureDone(combo, pic);
+      return '<li' + (ok ? ' class="done"' : '') + '><span>' + esc(pic.label) + '</span><span class="pic-state">' + (ok ? 'Added ✓' : 'Not yet') + '</span></li>';
+    }).join('') + '</ul>';
+    return '<label class="drop' + (sh.dragging ? ' over' : '') + '" data-drop>' +
+      '<input id="pic-files" class="sr-only" type="file" accept="image/*" multiple data-bind="pic-files" data-key="pic-files">' +
+      '<span class="drop-big">Drop the pictures here</span><span class="muted small">or tap to choose them. You can pick several at once.</span></label>' +
+      err + list;
+  }
+  const saving = sh.saving;
+  const cards = sh.picks.map((pk, i) => {
+    const pic = msg.pictures.find((x) => x.n === pk.n);
+    const replaces = pic && pictureDone(combo, pic);
+    return '<div class="pick-card"><span class="pick-pic"><img src="' + esc(pk.url) + '" alt="' + esc(pk.file.name) + '"></span>' +
+      '<label class="sr-only" for="pick-' + i + '">Which picture is ' + esc(pk.file.name) + '?</label>' +
+      '<select id="pick-' + i + '" class="select" data-bind="pic-assign" data-i="' + i + '" data-key="pick-' + i + '"' + (saving ? ' disabled' : '') + '>' +
+      '<option value=""' + (pk.n ? '' : ' selected') + '>Do not use this one</option>' +
+      msg.pictures.map((x) => '<option value="' + x.n + '"' + (x.n === pk.n ? ' selected' : '') + '>' + esc(x.label) + '</option>').join('') + '</select>' +
+      (replaces ? '<span class="muted small">Replaces the one already added</span>' : '') + '</div>';
+  }).join('');
+  const using = sh.picks.filter((pk) => pk.n).length;
+  const btn = saving
+    ? '<button type="button" class="btn-primary compact" disabled><span class="spinner" aria-hidden="true"></span>Saving ' + Math.min(saving.done + 1, saving.total) + ' of ' + saving.total + '…</button>'
+    : '<button type="button" class="btn-primary compact" data-act="pic-save" data-key="pic-save"' + (using ? '' : ' disabled') + '>' +
+      (using === 1 ? 'Save 1 picture' : 'Save ' + using + ' pictures') + '</button>' +
+      '<button type="button" class="btn-line" data-act="pic-clear" data-key="pic-clear">Choose different pictures</button>';
+  return '<div class="muted small">Check each one is matched to the right picture, then save.</div>' +
+    '<div class="pick-grid">' + cards + '</div>' + err +
+    '<div class="row-btns" aria-live="polite">' + btn + '</div>';
+}
+
+/** Chosen files become previews with a default picture number each. */
+function addPictureFiles(fileList) {
+  const files = Array.from(fileList || []).filter((f) => /^image\//.test(f.type));
+  const skipped = (fileList ? fileList.length : 0) - files.length;
+  const combo = comboById(S.route.id);
+  if (!combo || S.sheet.saving) return;
+  S.sheet.dragging = false;
+  S.sheet.picNote = '';
+  if (!files.length) { S.sheet.picError = skipped ? 'Those files are not pictures. Choose the pictures ChatGPT made.' : ''; render(); return; }
+  const msg = chatgptMessage(combo, itemsMap());
+  const taken = new Set(S.sheet.picks.map((pk) => pk.n).filter(Boolean));
+  const missing = msg.pictures.filter((pic) => !pictureDone(combo, pic)).map((pic) => pic.n);
+  // First time with nothing added yet: in order 1..N. Topping up: the pictures still missing first.
+  let order = msg.pictures.map((pic) => pic.n);
+  if (missing.length && missing.length < order.length && files.length <= missing.length) order = missing;
+  const free = order.filter((n) => !taken.has(n));
+  const byName = new Map(files.map((f) => [f.name, []]));
+  files.forEach((f) => byName.get(f.name).push(f));
+  const sorted = naturalSort(Array.from(byName.keys())).flatMap((name) => byName.get(name));
+  sorted.forEach((file, i) => S.sheet.picks.push({ file, url: URL.createObjectURL(file), n: free[i] || 0 }));
+  S.sheet.picError = '';
+  S.sheet.picNote = skipped ? plural(skipped, 'file was', 'files were') + ' left out because ' + (skipped === 1 ? 'it is' : 'they are') + ' not a picture.' : '';
+  render();
+}
+
+function loadPicture(file) {
+  if (typeof createImageBitmap === 'function') return createImageBitmap(file);
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad')); };
+    img.src = url;
+  });
+}
+
+/** Shrink a picture in the browser to the store's limits (long side, JPEG quality, and a size cap where there is one). */
+async function shrinkPicture(file, limits) {
+  let pic;
+  try { pic = await loadPicture(file); } catch (e) { throw new Error('“' + file.name + '” could not be opened as a picture.'); }
+  const w0 = pic.width, h0 = pic.height;
+  let scale = Math.min(1, limits.px / Math.max(w0, h0, 1));
+  let quality = limits.quality;
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w0 * scale));
+    canvas.height = Math.max(1, Math.round(h0 * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(pic, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', quality));
+    if (!blob) throw new Error('“' + file.name + '” could not be prepared.');
+    if (!limits.maxChars || Math.ceil(blob.size / 3) * 4 + 30 < limits.maxChars) { if (pic.close) pic.close(); return blob; }
+    if (quality > 0.6) quality -= 0.1; else scale *= 0.8;
+  }
+  if (pic.close) pic.close();
+  throw new Error('“' + file.name + '” is too big to keep here.');
+}
+
+async function savePictures() {
+  const sh = S.sheet;
+  const comboId = S.route.id;
+  const combo = comboById(comboId);
+  if (!combo || sh.saving) return;
+  const msg = chatgptMessage(combo, itemsMap());
+  const chosen = sh.picks.filter((pk) => pk.n && msg.pictures.some((x) => x.n === pk.n));
+  if (!chosen.length) { sh.picError = 'Choose which picture each one is first.'; render(); return; }
+  const seen = new Map();
+  for (const pk of chosen) {
+    if (seen.has(pk.n)) { sh.picError = 'Two of them are set to picture ' + pk.n + '. Change one of them.'; render(); return; }
+    seen.set(pk.n, pk);
+  }
+  const limits = (S.store && S.store.imageLimits) || { px: 1600, quality: 0.9 };
+  sh.saving = { done: 0, total: chosen.length };
+  sh.picError = '';
+  render();
+  const saved = [];
+  let failed = null;
+  for (const pk of chosen) {
+    const pic = msg.pictures.find((x) => x.n === pk.n);
+    try {
+      const blob = await shrinkPicture(pk.file, limits);
+      const path = picturePath(comboId, pic.pieceId, Date.now().toString(36) + randomId('', Math.random).slice(0, 3));
+      const ref = await S.store.saveImage(path, blob);
+      saved.push({ pieceId: pic.pieceId, ref, pk });
+    } catch (e) { failed = e; break; }
+    sh.saving.done++;
+    render();
+  }
+  if (saved.length) {
+    const latest = comboById(comboId);
+    if (latest) {
+      const next = applyPictures(latest, saved, itemsMap(), nowIso());
+      next.pieces = sortPieces(next.pieces);
+      S.store.putCombo(next);
+    }
+  }
+  const savedPicks = new Set(saved.map((x) => x.pk));
+  dropPicks(sh.picks.filter((pk) => savedPicks.has(pk)));
+  sh.picks = sh.picks.filter((pk) => !savedPicks.has(pk));
+  sh.saving = null;
+  if (failed) {
+    sh.picError = (saved.length ? plural(saved.length, 'picture was', 'pictures were') + ' saved. ' : '') +
+      'The next one did not save: ' + String(failed.message || 'something went wrong').replace(/[.\s]*$/, '.') + ' The rest are still here. Press Save to try again.';
+  } else if (sh !== S.sheet) {
+    dropPicks(sh.picks);
+  }
+  render();
+}
+
+function copyMessage() {
+  const combo = comboById(S.route.id);
+  if (!combo) return;
+  const text = chatgptMessage(combo, itemsMap()).text;
+  const done = () => {
+    S.sheet.msgCopied = true; render();
+    setTimeout(() => { S.sheet.msgCopied = false; render(); }, 2000);
+  };
+  const fallback = () => {
+    S.sheet.msgOpen = true; render();
+    const t = document.getElementById('msg-text');
+    if (!t) return;
+    t.focus(); t.select();
+    let ok = false;
+    try { ok = document.execCommand && document.execCommand('copy'); } catch (e) { ok = false; }
+    if (ok) done(); else showNotice('Select all the text in the message and copy it.');
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+}
+
 function waitingPanel(combo, imageCount) {
-  if (combo.status !== 'queued') return '';
-  const intro = imageCount
-    ? 'Your change request is waiting. The pictures below are the last ones Claude made.'
-    : 'Nothing has been drawn yet. Here is what happens next:';
+  // New combos get their pictures from ChatGPT (card below); this panel is only for change requests to Claude.
+  if (combo.status !== 'queued' || !combo.changeRequest) return '';
+  const intro = 'Your change request is waiting for Claude. Here is what happens next:';
   return '<section class="wait" aria-label="Waiting for Claude"><div>' +
     '<div class="wait-title">Waiting for Claude</div>' +
     '<div class="muted">' + esc(intro) + '</div>' +
@@ -556,12 +778,18 @@ function piecePanel(p) {
         imgs.map((src) => '<figure>' + imgTag(src, pieceName(p) + ' on a Roblox character') + '</figure>').join('') + '</div>';
     } else {
       shots = '<div class="shots" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + ['Front', 'Side', 'Back'].map((label) =>
-        '<figure>' + avatarSvg({ box, label: 'Where the piece sits, ' + label.toLowerCase() }) + '<figcaption class="muted small">' + label + ' · not drawn yet</figcaption></figure>').join('') + '</div>';
+        '<figure>' + avatarSvg({ box, label: 'Where the piece sits, ' + label.toLowerCase() }) + '<figcaption class="muted small">' + label + ' · no picture yet</figcaption></figure>').join('') + '</div>';
     }
   } else {
     const it = itemById(p.itemId);
-    shots = '<div class="shots one">' + (it && hasPicture(it.thumb) ? '<figure>' + imgTag(it.thumb, pieceName(p)) + '</figure>'
-      : '<figure>' + avatarSvg({ box, label: 'Where the item sits' }) + '</figure>') + '</div>';
+    const imgs = (p.images || []).filter(hasPicture);
+    const store = it && hasPicture(it.thumb) ? '<figure>' + imgTag(it.thumb, pieceName(p)) + (imgs.length ? '<figcaption class="muted small">In the store</figcaption>' : '') + '</figure>' : '';
+    if (imgs.length) {
+      const figs = imgs.map((src) => '<figure>' + imgTag(src, pieceName(p) + ' on a Roblox character') + '</figure>').join('') + store;
+      shots = '<div class="shots" style="grid-template-columns:' + (store ? 'minmax(0,3fr) minmax(0,1fr)' : 'minmax(0,1fr)') + '">' + figs + '</div>';
+    } else {
+      shots = '<div class="shots one">' + (store || '<figure>' + avatarSvg({ box, label: 'Where the item sits' }) + '</figure>') + '</div>';
+    }
   }
   let select = '';
   if (isNew) {
@@ -578,7 +806,7 @@ function piecePanel(p) {
   }
   const keep = (p.keepInMind && p.keepInMind.length)
     ? '<ul>' + p.keepInMind.map((a) => '<li>' + esc(a) + '</li>').join('') + '</ul>'
-    : '<div class="muted">' + (isNew ? 'Claude adds notes here when it draws this piece.' : 'Nothing extra. It is already made.') + '</div>';
+    : '<div class="muted">' + (isNew ? 'Nothing yet. Claude may add notes here later.' : 'Nothing extra. It is already made.') + '</div>';
   return '<section class="panel" style="margin-top:40px" aria-label="Selected piece">' +
     '<div class="piece-head"><div><div class="piece-kind" style="color:' + (isNew ? COLOR.orange : COLOR.bone) + '">' + (isNew ? 'New' : 'Yours') + ' · ' + esc(p.slot) + '</div>' +
     '<h2>' + esc(pieceName(p)) + '</h2></div>' + select + '</div>' +
@@ -609,8 +837,7 @@ function renderSettings() {
   const adv = st.advanced ? '<div class="adv">' +
     field('set-owner', 'Repository owner', st.owner, 'text') +
     field('set-repo', 'Repository name', st.repo, 'text') +
-    field('set-branch', 'Data branch', st.branch, 'text') +
-    field('set-credits', 'Image credits per picture', st.credits, 'number') + '</div>' : '';
+    field('set-branch', 'Data branch', st.branch, 'text') + '</div>' : '';
   return navMain('settings') + '<main class="page narrow settings">' +
     '<h1>' + (connected ? 'Settings' : 'Connect to GitHub') + '</h1>' +
     '<div class="lead">Combo Studio keeps your combos in your private GitHub repository. It needs a key (a “token”) to open it.</div>' +
@@ -707,6 +934,7 @@ function onRoute(hash) {
   const next = parseRoute(typeof hash === 'string' ? hash : location.hash);
   if (next.screen !== S.route.screen || next.id !== S.route.id) {
     S.fill = { editing: null, draft: null, adding: null, facts: S.fill.facts };
+    if (!S.sheet.saving) dropPicks(S.sheet.picks);   // a save in progress finishes and tidies up itself
     S.sheet = freshSheet();
     if (next.screen === 'settings') S.setup = freshSetup();
     if (next.screen === 'new' && S.route.screen !== 'new') S.pick = { sel: [], name: '' };
@@ -945,6 +1173,15 @@ const actions = {
     S.sheet.asking = false;
     saveCombo(combo);
   },
+  'copy-msg'() { copyMessage(); },
+  'msg-toggle'() { S.sheet.msgOpen = !S.sheet.msgOpen; render(); },
+  'pic-save'() { savePictures(); },
+  'pic-clear'() {
+    if (S.sheet.saving) return;
+    dropPicks(S.sheet.picks);
+    S.sheet.picks = []; S.sheet.picError = ''; S.sheet.picNote = '';
+    render();
+  },
   copy() {
     // Called straight from the click, so the browser allows the clipboard.
     const done = () => {
@@ -1012,6 +1249,12 @@ function onInput(e) {
 
 function onChange(e) {
   const el = e.target;
+  if (el.dataset.bind === 'pic-files') { addPictureFiles(el.files); return; }
+  if (el.dataset.bind === 'pic-assign') {
+    const pk = S.sheet.picks[Number(el.dataset.i)];
+    if (pk) { pk.n = Number(el.value) || 0; S.sheet.picError = ''; render(); }
+    return;
+  }
   if (el.dataset.bind !== 'piece-status') return;
   const combo = currentCombo(); const p = combo && findPiece(combo, el.dataset.id);
   if (!p) return;
@@ -1044,6 +1287,32 @@ noticeEl.addEventListener('click', onClick);
 app.addEventListener('input', onInput);
 app.addEventListener('change', onChange);
 app.addEventListener('keydown', onKey);
+// Drop zone for the pictures ChatGPT made. Files dropped anywhere else are ignored (the page is not replaced).
+function isFileDrag(e) { return e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files'); }
+window.addEventListener('dragover', (e) => {
+  if (!isFileDrag(e)) return;
+  e.preventDefault();
+  const over = !!(e.target.closest && e.target.closest('[data-drop]'));
+  e.dataTransfer.dropEffect = over ? 'copy' : 'none';
+  if (over !== S.sheet.dragging) {
+    S.sheet.dragging = over;
+    const zone = app.querySelector('[data-drop]');
+    if (zone) zone.classList.toggle('over', over);
+  }
+});
+window.addEventListener('dragleave', (e) => {
+  if (!S.sheet.dragging || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('[data-drop]'))) return;
+  S.sheet.dragging = false;
+  const zone = app.querySelector('[data-drop]');
+  if (zone) zone.classList.remove('over');
+});
+window.addEventListener('drop', (e) => {
+  if (!isFileDrag(e)) return;
+  e.preventDefault();
+  if (e.target.closest && e.target.closest('[data-drop]')) addPictureFiles(e.dataTransfer.files);
+  else if (S.sheet.dragging) { S.sheet.dragging = false; render(); }
+});
+
 if (!ARTIFACT) window.addEventListener('hashchange', () => onRoute());
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !S.store || !S.data) return;

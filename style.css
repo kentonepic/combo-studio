@@ -255,3 +255,59 @@ figcaption { margin-top: 10px; color: var(--muted); font-size: 14.5px; }
 .img-missing { width: 100%; height: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12.5px; background: var(--raised); border-radius: 8px; }
 img[data-img], .item-pic img, .piece-pic img { background: var(--raised); }
 .wait > .copy-box { flex: 0 0 auto; }
+
+/* sheet: the ChatGPT card (save the item pictures, copy the message, add the pictures it made) */
+.handoff { margin-bottom: 28px; }
+.handoff-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; margin-bottom: 18px; }
+.handoff-head h2 { margin: 0; font-size: 22px; }
+.handoff-count { margin-left: auto; color: var(--muted); font-size: 14.5px; }
+.handoff-count.all { color: #8fd19e; }
+.handoff-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.handoff-steps > li { display: flex; gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); }
+.handoff-steps > li:first-child { border-top: 0; padding-top: 0; }
+.handoff-steps > li:last-child { padding-bottom: 0; }
+.hs-n {
+  flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--raised); color: var(--text);
+  display: flex; align-items: center; justify-content: center; font-family: var(--head); font-weight: 600; font-size: 16px;
+}
+.hs-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.hs-title { font-weight: 600; font-size: 17px; line-height: 32px; }
+.attach-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.attach-row { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 8px; border-radius: 10px; background: var(--raised); }
+.attach-pic { flex: none; width: 48px; height: 48px; border-radius: 8px; background: #2a2c32; overflow: hidden; }
+.attach-pic img { width: 100%; height: 100%; object-fit: contain; }
+.attach-name { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.attach-row .btn-sm { display: inline-flex; align-items: center; text-decoration: none; flex: none; }
+details.msg summary { cursor: pointer; list-style: none; min-height: 44px; display: inline-flex; align-items: center; color: var(--text); text-decoration: underline; }
+details.msg summary::-webkit-details-marker { display: none; }
+.msg-text { min-height: 240px; margin-top: 6px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+.drop {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 20px;
+  border: 1.5px dashed var(--line-2); border-radius: 12px; background: var(--bg); text-align: center; cursor: pointer;
+}
+.drop:hover, .drop.over { border-color: var(--bone); background: #1a1b1f; }
+.drop-big { font-weight: 600; }
+.drop:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.pic-status { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 20px; font-size: 14.5px; }
+.pic-status li { display: flex; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pic-status li span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--muted); }
+.pic-status .pic-state { flex: none; color: var(--muted); }
+.pic-status li.done span:first-child { color: var(--text); }
+.pic-status li.done .pic-state { color: #8fd19e; }
+.pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.pick-card { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--raised); }
+.pick-pic { height: 130px; border-radius: 8px; background: #2a2c32; overflow: hidden; }
+.pick-pic img { width: 100%; height: 100%; object-fit: contain; }
+.pick-card .select { width: 100%; font-size: 14.5px; }
+@media (max-width: 760px) {
+  .pick-grid { grid-template-columns: 1fr 1fr; }
+  .pick-pic { height: 110px; }
+  .handoff-steps > li { gap: 12px; }
+  .handoff-count { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .pick-grid { grid-template-columns: 1fr; }
+  .pick-pic { height: 150px; }
+  .handoff-steps > li { flex-direction: column; gap: 8px; }
+  .hs-title { line-height: 1.4; }
+}

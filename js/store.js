@@ -5,7 +5,8 @@
  * ArtifactStore: claude.ai artifact (own files + the artifact database).
  * All stores have the same interface:
  *   init() -> {items, sync, itemsMissing}; doc() -> {combos, deleted}; putCombo(c); removeCombo(id);
- *   refreshCombos(); onState(fn) with 'saving'|'saved'|'error'|''; retry(); imageUrl(path); imageBytes(path)
+ *   refreshCombos(); onState(fn) with 'saving'|'saved'|'error'|''; retry(); imageUrl(path); imageBytes(path);
+ *   saveImage(path, blob) -> the reference to keep in the combo; imageLimits {px, quality, maxChars?}
  */
 import { mergeCombos, normalizeDoc, isDataPath, isHttpsUrl } from './logic.js';
 
@@ -85,6 +86,21 @@ export function base64ToUtf8(b64) {
   return new TextDecoder().decode(bytes);
 }
 
+export function bytesToBase64(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function blobBase64(blob) { return bytesToBase64(new Uint8Array(await blob.arrayBuffer())); }
+
+function dataUrlBytes(src) {
+  const bin = atob(String(src).split(',')[1] || '');
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
 function encodePath(path) { return path.split('/').map(encodeURIComponent).join('/'); }
 
 /* ---------------------------------------------------------------- GitHub */
@@ -111,6 +127,7 @@ export class GitHubStore {
     this.state = '';
     this.listeners = [];
     this.images = new Map();  // path -> Promise<object URL>
+    this.imageLimits = { px: 1600, quality: 0.9 };
   }
 
   headers(accept) {
@@ -266,6 +283,39 @@ export class GitHubStore {
     return this._doc;
   }
 
+  /**
+   * Write a picture to the data branch (its own commit). Replacing an existing file sends its sha;
+   * a clash with another save is retried a few times. Returns the path to keep in the combo.
+   */
+  async saveImage(path, blob) {
+    if (!isDataPath(path)) throw new StoreError('other', 'Bad picture path.');
+    const url = this.repoPath() + '/contents/' + encodePath(path);
+    const content = await blobBase64(blob);
+    let sha = null;
+    for (let attempt = 1; attempt <= MAX_SAVE_ATTEMPTS; attempt++) {
+      const body = { message: 'Combo Studio: add a picture', branch: this.st.branch, content };
+      if (sha) body.sha = sha;
+      try {
+        await this.request('PUT', url, { body });
+        break;
+      } catch (e) {
+        if (e.kind !== 'conflict' || attempt === MAX_SAVE_ATTEMPTS) throw e;
+        await new Promise((r) => this.setTimeout(r, 300 * attempt));
+        sha = await this.fileSha(path);
+      }
+    }
+    this.images.set(path, Promise.resolve(this.createObjectURL(blob)));
+    return path;
+  }
+
+  async fileSha(path) {
+    try {
+      const res = await this.request('GET', this.repoPath() + '/contents/' + encodePath(path) + '?ref=' + encodeURIComponent(this.st.branch));
+      const meta = await res.json();
+      return (meta && meta.sha) || null;
+    } catch (e) { if (e.kind === 'missing') return null; throw e; }
+  }
+
   /** URL usable in <img>: https URLs as they are, branch paths via the API as object URLs. */
   imageUrl(path) {
     if (isHttpsUrl(path)) return Promise.resolve(path);
@@ -302,9 +352,12 @@ export class DemoStore {
     const d = deps || {};
     this.mode = 'demo';
     this.fetch = d.fetch || ((...a) => globalThis.fetch(...a));
+    this.createObjectURL = d.createObjectURL || ((b) => URL.createObjectURL(b));
     this._doc = { combos: [], deleted: [] };
     this.listeners = [];
     this.state = '';
+    this.pictures = new Map();   // path -> {blob, url}, this visit only
+    this.imageLimits = { px: 1600, quality: 0.9 };
   }
 
   async init() {
@@ -332,8 +385,17 @@ export class DemoStore {
   retry() { this.setState('saved'); return Promise.resolve(); }
   flush() { return Promise.resolve(); }
   async refreshCombos() { return this._doc; }
-  imageUrl(path) { return Promise.resolve(isHttpsUrl(path) ? path : null); }
+  async saveImage(path, blob) {
+    if (!isDataPath(path)) throw new StoreError('other', 'Bad picture path.');
+    this.pictures.set(path, { blob, url: this.createObjectURL(blob) });
+    return path;
+  }
+  imageUrl(path) {
+    if (this.pictures.has(path)) return Promise.resolve(this.pictures.get(path).url);
+    return Promise.resolve(isHttpsUrl(path) ? path : null);
+  }
   async imageBytes(path) {
+    if (this.pictures.has(path)) return new Uint8Array(await this.pictures.get(path).blob.arrayBuffer());
     if (!isHttpsUrl(path)) throw new StoreError('other', 'Demo combos have no pictures.');
     const res = await this.fetch(path);
     if (!res.ok) throw new StoreError('other', 'Could not download a picture.');
@@ -344,6 +406,8 @@ export class DemoStore {
 /* ---------------------------------------------------------------- claude.ai artifact */
 
 export const ARTIFACT_SAVE_DELAY_MS = 600;
+
+function isInlineDataUrl(src) { return typeof src === 'string' && /^data:image\/(jpeg|png|webp);base64,/.test(src); }
 
 function dbMessage(code) {
   switch (code) {
@@ -383,6 +447,8 @@ export class ArtifactStore {
     this.changeListeners = [];
     this.liveErrorListeners = [];
     this.unsub = null;
+    // Pictures go inside the combo document as data URLs (a page cannot add files to the artifact).
+    this.imageLimits = { px: 1200, quality: 0.8, maxChars: 380000 };
   }
 
   async readFile(path) {
@@ -528,8 +594,16 @@ export class ArtifactStore {
 
   retry() { return this.flush(); }
   async refreshCombos() { return this.doc(); }   // live through onSnapshot already
-  imageUrl(path) { return Promise.resolve(isDataPath(path) ? path : null); }
+  /** The picture itself becomes the reference (data URL), stored in the combo document. */
+  async saveImage(path, blob) {
+    const type = /^image\/(jpeg|png|webp)$/.test(blob.type) ? blob.type : 'image/jpeg';
+    const ref = 'data:' + type + ';base64,' + await blobBase64(blob);
+    if (ref.length > this.imageLimits.maxChars) throw new StoreError('other', 'That picture is too big to keep here.');
+    return ref;
+  }
+  imageUrl(path) { return Promise.resolve(isDataPath(path) || isInlineDataUrl(path) ? path : null); }
   async imageBytes(path) {
+    if (isInlineDataUrl(path)) return dataUrlBytes(path);
     if (!isDataPath(path)) throw new StoreError('other', 'This picture cannot be loaded here.');
     const res = await this.fetch(path);
     if (!res.ok) throw new StoreError('other', 'Could not load a picture.');
